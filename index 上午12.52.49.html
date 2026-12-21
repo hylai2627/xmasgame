@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>26-27_1A 聖誕分組遊戲 — 藝術家調色與畫畫大師</title>
+  <style>
+    :root {
+      --bg: #FBF6EE;
+      --bg-2: #F2E9DB;
+      --card: #FFFDF9;
+      --pine: #1E4638;
+      --pine-mid: #285C4A;
+      --berry: #A6343F;
+      --berry-dark: #7F222B;
+      --gold: #B88D44;
+      --gold-bright: #DDB668;
+      --walnut: #4A3525;
+      --walnut-soft: #7A604B;
+      --ink: #2A211B;
+      --ink-soft: #66584C;
+      --border: #DFD2BE;
+      --t1: #C2493D;
+      --t2: #2F6E55;
+      --t3: #36648B;
+      --shadow: 0 10px 28px -10px rgba(74, 53, 37, 0.18);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(74, 53, 37, 0.03) 1px, transparent 1px),
+        radial-gradient(rgba(184, 141, 68, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px, 40px 40px;
+      background-position: 0 0, 10px 10px;
+      overflow-x: hidden;
+    }
+    body.role-screen {
+      background-color: #163329;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(184, 141, 68, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 85%, rgba(166, 52, 63, 0.16), transparent 40%);
+      color: #FBF6EE;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, var(--pine), #153127);
+      color: #FBF6EE;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-size: 1.02rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.02em; }
+    .brand-sub { font-size: 0.72rem; color: #DFD5C3; font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800;
+      border: 1px solid rgba(221, 182, 104, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FBF6EE;
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.2); border-color: #4ade80; color: #bbf7d0; }
+    .badge.local { background: rgba(245, 158, 11, 0.22); border-color: #fbbf24; color: #fde68a; }
+    .badge.wait { background: rgba(148, 163, 184, 0.2); border-color: #cbd5e1; color: #e2e8f0; }
+    .dot-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+      animation: pDot 1.3s infinite ease-in-out;
+    }
+    @keyframes pDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .container { max-width: 1460px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); color: var(--ink);
+      border: 2px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 16px;
+    }
+    .card-dark {
+      background: rgba(255, 253, 249, 0.06);
+      border: 1.5px solid rgba(221, 182, 104, 0.35);
+      border-radius: var(--radius); padding: 14px; color: #FBF6EE;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px; padding: 10px 15px;
+      font-weight: 800; font-size: 0.9rem;
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.96); }
+    .btn-pine { background: linear-gradient(180deg, var(--pine-mid), var(--pine)); color: #fff; box-shadow: 0 3px 0 #0F251D; }
+    .btn-berry { background: linear-gradient(180deg, #C7414E, var(--berry)); color: #fff; box-shadow: 0 3px 0 var(--berry-dark); }
+    .btn-gold { background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #281B08; box-shadow: 0 3px 0 #7E5E28; }
+    .btn-outline { background: #fff; color: var(--walnut); border: 2px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-2); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-lg { padding: 13px 20px; font-size: 1.02rem; border-radius: 14px; }
+    .btn-toss {
+      background: linear-gradient(180deg, #FFF5DC, #EBD196);
+      color: #4A320A; border: 2px solid var(--gold); box-shadow: 0 3px 0 #8F6D32;
+    }
+    .btn-toss.urgent { animation: tossPulse 0.85s infinite ease-in-out; border-color: var(--berry); }
+    @keyframes tossPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(166, 52, 63, 0.45); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 8px rgba(166, 52, 63, 0); }
+    }
+
+    /* Countdown Timer */
+    .timer-box {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(30, 70, 56, 0.1); border: 2px solid var(--border);
+    }
+    .timer-box.urgent {
+      background: rgba(166, 52, 63, 0.16); border-color: var(--berry); color: var(--berry-dark);
+      animation: timerPulse 0.75s infinite alternate;
+    }
+    @keyframes timerPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .timer-svg { width: 40px; height: 40px; transform: rotate(-90deg); }
+    .timer-num { font-size: 1.3rem; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 36px; text-align: center; }
+    .timer-bar-wrap { width: 100%; height: 8px; border-radius: 99px; background: rgba(0,0,0,0.12); overflow: hidden; }
+    .timer-bar-fill { height: 100%; background: var(--gold); transition: width 0.25s linear, background-color 0.25s; }
+    .timer-bar-fill.urgent { background: var(--berry); }
+
+    /* Beaker Glass & Interactive Oil Palette */
+    .beaker-stage {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding: 16px 8px 6px; min-height: 220px;
+    }
+    .beaker-stage.mini { min-height: 126px; padding: 8px 4px 4px; }
+    .pour-stream {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 0; border-radius: 0 0 8px 8px; opacity: 0; pointer-events: none; z-index: 3;
+    }
+    .pour-stream.active { animation: pourAnim 0.45s ease-in-out forwards; }
+    @keyframes pourAnim {
+      0% { height: 0; opacity: 1; top: 0; }
+      35% { height: 112px; opacity: 1; top: 0; }
+      80% { height: 112px; opacity: 0.9; top: 10px; }
+      100% { height: 0; opacity: 0; top: 125px; }
+    }
+    .glass-beaker {
+      position: relative; width: 166px; height: 166px;
+      border: 4px solid rgba(74, 53, 37, 0.28);
+      border-top: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 12px 12px 42px 42px;
+      background: linear-gradient(120deg, rgba(255,255,255,0.68), rgba(255,255,255,0.2) 48%, rgba(255,255,255,0.45));
+      box-shadow: inset 0 0 22px rgba(255,255,255,0.6), 0 10px 22px -8px rgba(74,53,37,0.25);
+      overflow: hidden; transform-origin: 78% 22%;
+    }
+    .beaker-stage.mini .glass-beaker { width: 100px; height: 100px; border-radius: 8px 8px 26px 26px; border-width: 3px; }
+    .glass-beaker.tilting { animation: tiltAnim 0.65s ease-in-out; }
+    @keyframes tiltAnim {
+      0% { transform: rotate(0deg); }
+      35% { transform: rotate(34deg) translate(10px, -6px); }
+      72% { transform: rotate(34deg) translate(10px, -6px); }
+      100% { transform: rotate(0deg); }
+    }
+    .liquid-fill {
+      position: absolute; left: -6px; right: -6px; bottom: 0; height: 0%;
+      background: #FBF6EE;
+      transition: height 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+    }
+    .liquid-fill::before {
+      content: ""; position: absolute; top: -8px; left: 0; right: 0; height: 16px;
+      background: inherit; border-radius: 50%; filter: brightness(1.07);
+    }
+    .glass-beaker.swirl .liquid-fill { animation: waveAnim 0.5s ease-out; }
+    @keyframes waveAnim {
+      0% { transform: skewX(0deg); }
+      30% { transform: skewX(-6deg) translateY(-3px); }
+      65% { transform: skewX(5deg) translateY(2px); }
+      100% { transform: skewX(0deg); }
+    }
+    .beaker-ticks {
+      position: absolute; right: 6px; top: 14px; bottom: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; z-index: 2;
+    }
+    .beaker-ticks span { display: block; width: 10px; height: 1.5px; background: rgba(74, 53, 37, 0.35); }
+    .beaker-ticks span.major { width: 16px; background: rgba(74, 53, 37, 0.65); }
+    .beaker-gloss {
+      position: absolute; left: 10px; top: 12px; bottom: 26px; width: 9px; border-radius: 99px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0.06));
+      pointer-events: none; z-index: 2;
+    }
+    .toss-badge {
+      position: absolute; top: 6px; right: 6px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 900;
+      background: var(--berry); color: #fff; opacity: 0; pointer-events: none; z-index: 4;
+    }
+    .toss-badge.show { animation: badgePop 1.2s ease-out forwards; }
+    @keyframes badgePop {
+      0% { opacity: 0; transform: scale(0.7); }
+      20% { opacity: 1; transform: scale(1.08); }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+
+    /* 9 Oil Pigment Buttons (NO sliders, NO minus, NO undo!) */
+    .pigment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .pigment-grid { grid-template-columns: repeat(9, 1fr); gap: 7px; } }
+    .pigment-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 9px 4px; border-radius: 14px;
+      background: #FFFDF9; border: 2px solid var(--border);
+      box-shadow: 0 3px 8px -3px rgba(74, 53, 37, 0.14);
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .pigment-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--gold); }
+    .pigment-btn:active:not(:disabled) { transform: scale(0.94); }
+    .pigment-blob {
+      width: 40px; height: 36px;
+      border-radius: 58% 42% 52% 48% / 46% 54% 46% 54%;
+      border: 2px solid rgba(0, 0, 0, 0.15);
+      box-shadow: inset -4px -4px 7px rgba(0,0,0,0.18), inset 3px 3px 7px rgba(255,255,255,0.45);
+    }
+    .pigment-name { font-size: 0.75rem; font-weight: 900; color: var(--ink); line-height: 1.1; }
+
+    .ratio-bar { width: 100%; height: 12px; border-radius: 99px; overflow: hidden; background: #E5DAC8; display: flex; border: 1px solid rgba(0,0,0,0.1); }
+    .ratio-bar.mini { height: 8px; }
+
+    .dot-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 99px; font-size: 0.72rem; font-weight: 800;
+      background: #F4ECDE; border: 1px solid var(--border); color: var(--walnut);
+    }
+    .dot-chip i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 820px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .qr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+    .qr-card {
+      background: #FFFDF9; color: var(--ink);
+      border: 2px solid var(--border); border-radius: 16px; padding: 12px;
+      text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .qr-card canvas { width: 152px; height: 152px; image-rendering: pixelated; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; background: #fff; }
+
+    /* Drawing Canvas */
+    .draw-wrap {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      background: #FBF6EE; border: 3px solid var(--walnut);
+      border-radius: 14px; overflow: hidden; touch-action: none;
+    }
+    .draw-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    /* Material Image Reference Card */
+    .ref-card {
+      background: #FFFDF9; color: var(--ink);
+      border: 2px solid var(--gold); border-radius: 16px;
+      padding: 10px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .mat-img-box {
+      width: 100%; aspect-ratio: 4 / 3;
+      background: #FFFFFF; border-radius: 10px; overflow: hidden;
+      border: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mat-img-box img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .mat-img-fallback {
+      display: none; padding: 8px; font-size: 0.72rem; color: var(--berry); font-weight: 800; line-height: 1.4;
+    }
+
+    /* Teacher Lock Overlay & Banner */
+    .lock-overlay {
+      position: fixed; inset: 0; z-index: 85;
+      background: rgba(15, 32, 26, 0.82); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-box {
+      background: var(--card); color: var(--ink);
+      border: 3px solid var(--berry); border-radius: 24px;
+      padding: 28px 24px; max-width: 440px; width: 100%; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .lock-banner {
+      background: linear-gradient(90deg, var(--berry), var(--berry-dark));
+      color: #fff; border: 2px solid var(--gold-bright); border-radius: 14px;
+      padding: 10px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Podium */
+    .podium-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: end; min-height: 280px; margin: 16px 0; }
+    .podium-col {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      opacity: 0.16; transform: translateY(22px); transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .podium-col.revealed { opacity: 1; transform: translateY(0); }
+    .podium-pedestal {
+      width: 100%; border-radius: 16px 16px 0 0; color: #fff; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+      border: 2px solid rgba(255,255,255,0.35);
+    }
+
+    /* Timelapse Player Segmented Scrubber */
+    .tl-seg-bar { display: grid; grid-template-columns: 8fr 3fr 5fr; gap: 4px; margin-bottom: 6px; }
+    .tl-seg-pill {
+      padding: 3px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+      text-align: center; background: rgba(255,255,255,0.14); color: #E8DECE;
+    }
+    .tl-seg-pill.active { background: var(--gold-bright); color: #281B08; }
+    .tl-scrubber { width: 100%; height: 10px; accent-color: var(--gold-bright); cursor: pointer; }
+
+    /* Quick Switch Bar (Collapsible) */
+    .quick-bar {
+      position: fixed; bottom: 10px; right: 10px; z-index: 95;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    }
+    .quick-panel {
+      display: flex; flex-wrap: wrap; gap: 4px; max-width: 300px;
+      background: rgba(22, 51, 41, 0.94); border: 1.5px solid var(--gold);
+      border-radius: 14px; padding: 8px; backdrop-filter: blur(6px);
+    }
+
+    /* Modal & Confetti */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 32, 26, 0.74); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: var(--card); color: var(--ink);
+      border: 3px solid var(--gold); border-radius: 22px; padding: 20px;
+      max-width: 480px; width: 100%; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    #confettiCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; display: none; }
+
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .text-center { text-align: center; }
+    .text-xs { font-size: 0.75rem; }
+    .text-sm { font-size: 0.85rem; }
+    .font-bold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .w-full { width: 100%; }
+    .hidden { display: none !important; }
+    table.score-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    table.score-tbl th, table.score-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.score-tbl th { background: var(--bg-2); color: var(--pine); font-weight: 900; }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="app"></div>
+  <div id="lockOverlayRoot"></div>
+  <div id="modalRoot"></div>
+  <div id="quickSwitchRoot"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. KUBELKA-MUNK 8-BAND SUBTRACTIVE MIXING ENGINE & CIELAB ΔE76 SCORING
+    // =========================================================================
+    const M_XYZ = {
+      X: [0.04937, 0.12198, 0.00093, 0.11107, 0.33355, 0.28364, 0.04838, 0.00155],
+      Y: [0.00189, 0.02427, 0.13517, 0.37583, 0.31728, 0.12466, 0.01973, 0.00118],
+      Z: [0.23203, 0.73536, 0.11319, 0.00808, 0.00017, 0.0,     0.0,     0.0]
+    };
+
+    const PIGMENTS = [
+      { id: 'lemon',     name: '檸檬黃', strength: 0.9,  R: [0.08, 0.08, 0.45, 0.86, 0.93, 0.94, 0.92, 0.90] },
+      { id: 'amber',     name: '琥珀金', strength: 1.0,  R: [0.06, 0.05, 0.12, 0.40, 0.80, 0.90, 0.88, 0.86] },
+      { id: 'vermilion', name: '朱紅',   strength: 1.05, R: [0.05, 0.04, 0.05, 0.08, 0.28, 0.78, 0.86, 0.84] },
+      { id: 'magenta',   name: '洋紅',   strength: 1.1,  R: [0.24, 0.14, 0.05, 0.05, 0.10, 0.58, 0.80, 0.82] },
+      { id: 'violet',    name: '紫羅蘭', strength: 1.05, R: [0.48, 0.25, 0.10, 0.06, 0.06, 0.16, 0.40, 0.52] },
+      { id: 'cobalt',    name: '鈷藍',   strength: 1.05, R: [0.40, 0.72, 0.48, 0.16, 0.05, 0.04, 0.05, 0.08] },
+      { id: 'teal',      name: '鴨青',   strength: 1.1,  R: [0.09, 0.34, 0.60, 0.44, 0.10, 0.04, 0.04, 0.06] },
+      { id: 'white',     name: '鈦白',   strength: 2.5,  R: [0.97, 0.975, 0.975, 0.975, 0.975, 0.975, 0.97, 0.96] },
+      { id: 'black',     name: '炭黑',   strength: 0.9,  R: [0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03] }
+    ];
+
+    function spectralToXyz(R) {
+      let X = 0, Y = 0, Z = 0;
+      for (let b = 0; b < 8; b++) {
+        X += R[b] * M_XYZ.X[b];
+        Y += R[b] * M_XYZ.Y[b];
+        Z += R[b] * M_XYZ.Z[b];
+      }
+      return { X, Y, Z };
+    }
+    function xyzToSrgbHex({ X, Y, Z }) {
+      const lr =  3.2406 * X - 1.5372 * Y - 0.4986 * Z;
+      const lg = -0.9689 * X + 1.8758 * Y + 0.0415 * Z;
+      const lb =  0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+      const enc = v => {
+        const c = Math.max(0, Math.min(1, v));
+        return Math.round((c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255);
+      };
+      const toHex = n => n.toString(16).padStart(2, '0');
+      return '#' + toHex(enc(lr)) + toHex(enc(lg)) + toHex(enc(lb));
+    }
+    function xyzToLab({ X, Y, Z }) {
+      const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + 16 / 116;
+      const fx = f(X / 0.95047), fy = f(Y / 1.00000), fz = f(Z / 1.08883);
+      return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+    }
+
+    function mixPigments(weights) {
+      let totalEff = 0;
+      const eff = PIGMENTS.map(p => {
+        const amt = Math.max(0, Number((weights && weights[p.id]) || 0));
+        const ew = amt * p.strength;
+        totalEff += ew;
+        return ew;
+      });
+      if (totalEff <= 1e-6) {
+        return { hex: '#FBF6EE', lab: { L: 97, a: 0, b: 3 }, empty: true };
+      }
+      const R_mix = new Array(8).fill(0);
+      for (let b = 0; b < 8; b++) {
+        let km = 0;
+        for (let i = 0; i < PIGMENTS.length; i++) {
+          if (eff[i] <= 0) continue;
+          const R = Math.max(0.005, Math.min(0.995, PIGMENTS[i].R[b]));
+          const ks = ((1 - R) * (1 - R)) / (2 * R);
+          km += (eff[i] / totalEff) * ks;
+        }
+        R_mix[b] = 1 + km - Math.sqrt(km * km + 2 * km);
+      }
+      const xyz = spectralToXyz(R_mix);
+      return { hex: xyzToSrgbHex(xyz), lab: xyzToLab(xyz), empty: false };
+    }
+
+    // Precompute display hex for each pigment button
+    PIGMENTS.forEach(p => { p.hex = mixPigments({ [p.id]: 1 }).hex; });
+
+    function calcScore(mixed, target) {
+      if (!mixed || mixed.empty) {
+        return { dE: 100.0, acc: 0.0, dL: 0, da: 0, db: 0, diag: '空杯未調色，請先點擊顏料加入！' };
+      }
+      const dL = mixed.lab.L - target.lab.L;
+      const da = mixed.lab.a - target.lab.a;
+      const db = mixed.lab.b - target.lab.b;
+      const dE = Math.sqrt(dL * dL + da * da + db * db);
+      const acc = Math.max(0, Math.min(100, 100 * Math.exp(-dE / 44)));
+      let diag = '';
+      if (dE <= 2.5) diag = '神準命中！色相、明度與彩度幾乎一模一樣！';
+      else if (dE <= 6.5) diag = '非常接近！肉眼幾乎難分，大師級色感！';
+      else {
+        const tips = [];
+        if (dL < -7) tips.push('稍偏暗，加半份鈦白更神準');
+        else if (dL > 7) tips.push('稍偏亮，可補少許炭黑或深色壓沉');
+        if (da > 7) tips.push('偏暖紅，試試加一點鴨青或鈷藍降飽和');
+        else if (da < -7) tips.push('偏綠，可補少許朱紅或洋紅中和');
+        if (db > 7) tips.push('偏黃暖，可加少許鈷藍或紫羅蘭平衡');
+        else if (db < -7) tips.push('偏冷藍，宜加入檸檬黃或琥珀金提暖');
+        diag = tips.length ? tips.slice(0, 2).join('；') + '。' : '方向正確，透過「倒掉一半」微調會更精準！';
+      }
+      return {
+        dE: Math.round(dE * 10) / 10,
+        acc: Math.round(acc * 10) / 10,
+        dL, da, db, diag
+      };
+    }
+
+    function emptyWeights() {
+      const o = {}; PIGMENTS.forEach(p => o[p.id] = 0); return o;
+    }
+    function totalParts(w) {
+      return Object.values(w || {}).reduce((s, v) => s + Number(v || 0), 0);
+    }
+    function fmtParts(v) {
+      const n = Math.round(Number(v || 0) * 100) / 100;
+      return n % 1 === 0 ? String(n) : n.toFixed(2).replace(/0$/, '');
+    }
+
+    // =========================================================================
+    // 2. 12 CURATED CHRISTMAS RECIPES + RANDOM GENERATOR + 3 USER ART MATERIALS
+    // =========================================================================
+    const RAW_PRESETS = [
+      { id: 'cinnamon',   name: '肉桂陶土橘', recipe: { vermilion: 4, amber: 2.5, white: 2.5, cobalt: 0.5 } },
+      { id: 'morandi',    name: '莫蘭迪霧藍', recipe: { cobalt: 3, white: 5.5, violet: 0.5, black: 0.5 } },
+      { id: 'nordic_fir', name: '北歐冷杉綠', recipe: { teal: 3.5, amber: 2, black: 1.5, white: 1 } },
+      { id: 'mulled_wine',name: '絲絨熱紅酒', recipe: { magenta: 4, vermilion: 2, violet: 1.5, black: 1 } },
+      { id: 'brass_bell', name: '古銅聖誕鈴', recipe: { amber: 4, vermilion: 1, black: 1.5, white: 1.5, teal: 0.5 } },
+      { id: 'sage_frost', name: '霜雪鼠尾草', recipe: { teal: 2, lemon: 2, white: 5, violet: 0.5 } },
+      { id: 'cranberry',  name: '糖漬蔓越莓', recipe: { magenta: 4, vermilion: 1.5, white: 2.5, amber: 0.5 } },
+      { id: 'smoked_cocoa',name:'煙燻暖可可', recipe: { vermilion: 2, amber: 2, cobalt: 1, black: 2, white: 1.5 } },
+      { id: 'aurora_cyan',name: '冬夜極光青', recipe: { teal: 4, cobalt: 2, white: 2.5, lemon: 1 } },
+      { id: 'oat_cream',  name: '奶霜燕麥米', recipe: { white: 7, amber: 1.5, vermilion: 0.5, black: 0.5 } },
+      { id: 'plum_jam',   name: '醺紫雪梅醬', recipe: { violet: 3, magenta: 2.5, white: 3, black: 0.5 } },
+      { id: 'emerald',    name: '松針翡翠綠', recipe: { lemon: 3, teal: 3.5, amber: 1, white: 1, black: 0.5 } }
+    ];
+    const PRESETS = RAW_PRESETS.map(p => {
+      const m = mixPigments(p.recipe);
+      return { ...p, hex: m.hex, lab: m.lab };
+    });
+
+    function createRandomPreset() {
+      const pool = PIGMENTS.slice().sort(() => Math.random() - 0.5).slice(0, 3 + (Math.random() < 0.5 ? 1 : 0));
+      const recipe = {};
+      let sum = 0;
+      pool.forEach(p => {
+        const val = 0.5 + Math.floor(Math.random() * 5) * 0.5;
+        recipe[p.id] = val; sum += val;
+      });
+      if (sum < 6) {
+        const boost = Math.min(3, Math.round((6.5 - sum) * 2) / 2);
+        recipe[pool[0].id] += boost;
+      }
+      const m = mixPigments(recipe);
+      return { id: 'rand_' + Math.random().toString(36).slice(2, 6), name: '隨機質感考題', recipe, hex: m.hex, lab: m.lab };
+    }
+
+    // Directly use the user's 3 provided image files (no generated SVG!)
+    const MATERIALS = [
+      { id: 'art1', name: '指定素材 1', file: 'Free Printable Christmas Coloring Pages.jpeg' },
+      { id: 'art2', name: '指定素材 2', file: 'Cute Christmas Gingerbread Man Sticker.jpeg' },
+      { id: 'art3', name: '指定素材 3', file: 'Christmas Reindeer and Sleigh Packed with Gifts Design.jpeg' }
+    ];
+
+    function getMaterialById(id) {
+      return MATERIALS.find(m => m.id === id) || null;
+    }
+
+    function renderMaterialImgBox(mat, extraStyle = '') {
+      if (!mat) return `<div class="mat-img-box" style="${extraStyle}"><span class="text-xs" style="color:var(--ink-soft);">尚未選定素材</span></div>`;
+      const src = encodeURI(mat.file);
+      return `
+        <div class="mat-img-box" style="${extraStyle}">
+          <img src="${src}" alt="${mat.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <div class="mat-img-fallback">找不到圖片：<br>${mat.file}<br>請將此圖與 HTML 放於同一資料夾</div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 3. PURE OFFLINE QR CODE GENERATOR (ISO/IEC 18004, Byte Mode, Level M, V1-10)
+    // =========================================================================
+    const QRGen = (() => {
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+      const polyMul = (p, q) => {
+        const res = new Uint8Array(p.length + q.length - 1);
+        for (let i = 0; i < p.length; i++)
+          for (let j = 0; j < q.length; j++) res[i + j] ^= gfMul(p[i], q[j]);
+        return res;
+      };
+      const rsEncode = (data, ecLen) => {
+        let g = new Uint8Array([1]);
+        for (let i = 0; i < ecLen; i++) g = polyMul(g, new Uint8Array([1, EXP[i]]));
+        const msg = new Uint8Array(data.length + ecLen);
+        msg.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const f = msg[i];
+          if (f !== 0) for (let j = 0; j < g.length; j++) msg[i + j] ^= gfMul(g[j], f);
+        }
+        return msg.slice(data.length);
+      };
+      const VER_M = [
+        null,
+        [16, 10, 1, 16, 0, 0], [28, 16, 1, 28, 0, 0], [44, 26, 1, 44, 0, 0],
+        [64, 18, 2, 32, 0, 0], [86, 24, 2, 43, 0, 0], [108, 16, 4, 27, 0, 0],
+        [124, 18, 4, 31, 0, 0], [154, 22, 2, 38, 2, 39], [182, 22, 3, 36, 2, 37],
+        [216, 26, 4, 43, 1, 44]
+      ];
+      const ALIGN = [null, [], [6,18], [6,22], [6,26], [6,30], [6,34], [6,22,38], [6,24,42], [6,26,46], [6,28,50]];
+      const FMT_M = [0x5412, 0x5125, 0x5E7C, 0x5B4B, 0x45F9, 0x40CE, 0x4F97, 0x4AA0];
+      const utf8 = s => Array.from(new TextEncoder().encode(s));
+
+      function encodeCW(bytes, ver) {
+        const [dataCW, ecLen, b1, d1, b2, d2] = VER_M[ver];
+        const bits = [];
+        const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+        push(0b0100, 4); push(bytes.length, 8);
+        bytes.forEach(b => push(b, 8));
+        for (let i = 0; i < Math.min(4, dataCW * 8 - bits.length); i++) bits.push(0);
+        while (bits.length % 8) bits.push(0);
+        const cw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; cw.push(v);
+        }
+        let pad = 0xec;
+        while (cw.length < dataCW) { cw.push(pad); pad = pad === 0xec ? 0x11 : 0xec; }
+        const blocks = [], ecs = []; let off = 0;
+        for (let i = 0; i < b1; i++) { const bl = new Uint8Array(cw.slice(off, off + d1)); blocks.push(bl); ecs.push(rsEncode(bl, ecLen)); off += d1; }
+        for (let i = 0; i < b2; i++) { const bl = new Uint8Array(cw.slice(off, off + d2)); blocks.push(bl); ecs.push(rsEncode(bl, ecLen)); off += d2; }
+        const out = [];
+        for (let i = 0; i < Math.max(d1, d2); i++) for (const bl of blocks) if (i < bl.length) out.push(bl[i]);
+        for (let i = 0; i < ecLen; i++) for (const ec of ecs) out.push(ec[i]);
+        return out;
+      }
+
+      return {
+        render(cv, text, px = 152) {
+          if (!cv) return;
+          const bytes = utf8(text);
+          let ver = 1;
+          while (ver <= 10 && bytes.length > VER_M[ver][0] - 2) ver++;
+          if (ver > 10) ver = 10;
+          const cw = encodeCW(bytes, ver);
+          const sz = ver * 4 + 17;
+          const mat = Array.from({ length: sz }, () => new Int8Array(sz).fill(-1));
+          const fix = Array.from({ length: sz }, () => new Uint8Array(sz));
+          const set = (r, c, v) => { if (r >= 0 && c >= 0 && r < sz && c < sz) { mat[r][c] = v ? 1 : 0; fix[r][c] = 1; } };
+          const finder = (r0, c0) => {
+            for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+              const on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+              set(r0 + r, c0 + c, on);
+            }
+          };
+          finder(0, 0); finder(0, sz - 7); finder(sz - 7, 0);
+          for (const r of ALIGN[ver]) for (const c of ALIGN[ver]) if (!fix[r][c])
+            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+              set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) === 2 || (!dr && !dc));
+          for (let i = 8; i < sz - 8; i++) { if (!fix[6][i]) set(6, i, i % 2 === 0); if (!fix[i][6]) set(i, 6, i % 2 === 0); }
+          set(sz - 8, 8, 1);
+          for (let i = 0; i < 9; i++) { if (!fix[8][i]) set(8, i, 0); if (!fix[i][8]) set(i, 8, 0); }
+          for (let i = 0; i < 8; i++) { set(8, sz - 1 - i, 0); set(sz - 1 - i, 8, 0); }
+
+          let bi = 0, up = true;
+          for (let c = sz - 1; c > 0; c -= 2) {
+            if (c === 6) c--;
+            for (let s = 0; s < sz; s++) {
+              const r = up ? sz - 1 - s : s;
+              for (let dc = 0; dc < 2; dc++) {
+                const cc = c - dc;
+                if (!fix[r][cc]) {
+                  mat[r][cc] = bi < cw.length * 8 ? (cw[bi >> 3] >> (7 - (bi & 7))) & 1 : 0;
+                  bi++;
+                }
+              }
+            }
+            up = !up;
+          }
+          const fmt = FMT_M[0];
+          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) if (!fix[r][c] && (r + c) % 2 === 0) mat[r][c] ^= 1;
+          for (let i = 0; i < 6; i++) mat[8][i] = (fmt >> i) & 1;
+          mat[8][7] = (fmt >> 6) & 1; mat[8][8] = (fmt >> 7) & 1; mat[7][8] = (fmt >> 8) & 1;
+          for (let i = 9; i < 15; i++) mat[14 - i][8] = (fmt >> i) & 1;
+          for (let i = 0; i < 8; i++) mat[8][sz - 1 - i] = (fmt >> i) & 1;
+          for (let i = 8; i < 15; i++) mat[sz - 15 + i][8] = (fmt >> i) & 1;
+          mat[sz - 8][8] = 1;
+
+          const q = 3, tot = sz + q * 2, cell = px / tot;
+          cv.width = px; cv.height = px;
+          const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, px, px);
+          ctx.fillStyle = '#1E4638';
+          for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++)
+            if (mat[r][c]) ctx.fillRect(Math.floor((c + q) * cell), Math.floor((r + q) * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 4. WEB AUDIO API EFFECTS + CONFETTI
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function unlockAudio() {
+      if (muted) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !audioCtx) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+    }
+    function tone(freq, dur = 0.12, type = 'sine', vol = 0.12) {
+      if (muted || !audioCtx) return;
+      try {
+        const n = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, n);
+        g.gain.setValueAtTime(0.001, n);
+        g.gain.exponentialRampToValueAtTime(vol, n + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, n + dur);
+        o.connect(g); g.connect(audioCtx.destination); o.start(n); o.stop(n + dur + 0.02);
+      } catch (_) {}
+    }
+    const sfxPour = () => { unlockAudio(); tone(390, 0.1, 'sine', 0.1); setTimeout(() => tone(520, 0.08, 'sine', 0.07), 50); };
+    const sfxToss = () => { unlockAudio(); tone(280, 0.16, 'triangle', 0.13); setTimeout(() => tone(190, 0.16, 'sine', 0.08), 80); };
+    const sfxTick = () => { unlockAudio(); tone(880, 0.045, 'square', 0.04); };
+    const sfxBell = () => { unlockAudio(); tone(660, 0.18, 'triangle', 0.14); setTimeout(() => tone(880, 0.25, 'triangle', 0.14), 100); };
+    const sfxFanfare = () => { unlockAudio(); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.36, 'triangle', 0.14), i * 110)); };
+
+    let confettiRAF = null;
+    function launchConfetti() {
+      const cv = document.getElementById('confettiCanvas');
+      if (!cv) return;
+      cv.style.display = 'block'; cv.width = window.innerWidth; cv.height = window.innerHeight;
+      const ctx = cv.getContext('2d');
+      const cols = ['#DDB668', '#A6343F', '#1E4638', '#C2493D', '#36648B'];
+      const parts = Array.from({ length: 120 }, () => ({
+        x: Math.random() * cv.width, y: -20 - Math.random() * 180,
+        w: 6 + Math.random() * 8, h: 8 + Math.random() * 10,
+        vx: -2.2 + Math.random() * 4.4, vy: 2.8 + Math.random() * 4,
+        rot: Math.random() * 6.28, vr: -0.14 + Math.random() * 0.28,
+        c: cols[Math.floor(Math.random() * cols.length)]
+      }));
+      let t = 0;
+      if (confettiRAF) cancelAnimationFrame(confettiRAF);
+      const tick = () => {
+        t++; ctx.clearRect(0, 0, cv.width, cv.height);
+        parts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+        });
+        if (t < 240) confettiRAF = requestAnimationFrame(tick);
+        else { ctx.clearRect(0, 0, cv.width, cv.height); cv.style.display = 'none'; }
+      };
+      tick();
+    }
+
+    // =========================================================================
+    // 5. MINIMAL PURE-JS MQTT 3.1.1 OVER WEBSOCKET CLIENT (ZERO CDN!)
+    // =========================================================================
+    class MiniMQTT {
+      constructor(brokers, clientId, topic, onMsg, onStatus) {
+        this.brokers = brokers; this.clientId = clientId; this.topic = topic;
+        this.onMsg = onMsg; this.onStatus = onStatus;
+        this.bIdx = 0; this.ws = null; this.pingTimer = null; this.buf = new Uint8Array(0);
+        this.connect();
+      }
+      encStr(s) {
+        const b = new TextEncoder().encode(s);
+        const out = new Uint8Array(2 + b.length);
+        out[0] = (b.length >> 8) & 0xff; out[1] = b.length & 0xff; out.set(b, 2);
+        return out;
+      }
+      encRemLen(len) {
+        const a = [];
+        do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; a.push(d); } while (len > 0);
+        return new Uint8Array(a);
+      }
+      sendPkt(hdr, body) {
+        if (!this.ws || this.ws.readyState !== 1) return;
+        const rl = this.encRemLen(body.length);
+        const pkt = new Uint8Array(1 + rl.length + body.length);
+        pkt[0] = hdr; pkt.set(rl, 1); pkt.set(body, 1 + rl.length);
+        this.ws.send(pkt);
+      }
+      connect() {
+        this.onStatus('connecting');
+        const url = this.brokers[this.bIdx % this.brokers.length];
+        try {
+          this.ws = new WebSocket(url, ['mqtt']);
+          this.ws.binaryType = 'arraybuffer';
+        } catch (_) { this.fallback(); return; }
+        this.ws.onopen = () => {
+          const proto = this.encStr('MQTT');
+          const cid = this.encStr(this.clientId);
+          const body = new Uint8Array(proto.length + 4 + cid.length);
+          let o = 0; body.set(proto, o); o += proto.length;
+          body[o++] = 4; body[o++] = 2; body[o++] = 0; body[o++] = 60;
+          body.set(cid, o);
+          this.sendPkt(0x10, body);
+        };
+        this.ws.onmessage = ev => {
+          const chunk = new Uint8Array(ev.data);
+          const merged = new Uint8Array(this.buf.length + chunk.length);
+          merged.set(this.buf); merged.set(chunk, this.buf.length);
+          this.buf = merged;
+          this.parse();
+        };
+        this.ws.onerror = () => this.fallback();
+        this.ws.onclose = () => { if (this.pingTimer) clearInterval(this.pingTimer); };
+      }
+      fallback() {
+        if (this.bIdx < this.brokers.length - 1) { this.bIdx++; setTimeout(() => this.connect(), 600); }
+        else this.onStatus('local');
+      }
+      parse() {
+        while (this.buf.length >= 2) {
+          const type = this.buf[0] >> 4;
+          let mult = 1, len = 0, idx = 1, byte;
+          do {
+            if (idx >= this.buf.length) return;
+            byte = this.buf[idx++]; len += (byte & 127) * mult; mult *= 128;
+          } while (byte & 128);
+          if (this.buf.length < idx + len) return;
+          const body = this.buf.slice(idx, idx + len);
+          this.buf = this.buf.slice(idx + len);
+          if (type === 2 && body[1] === 0) {
+            this.onStatus('connected');
+            const t = this.encStr(this.topic);
+            const sub = new Uint8Array(2 + t.length + 1);
+            sub[0] = 0; sub[1] = 1; sub.set(t, 2); sub[2 + t.length] = 0;
+            this.sendPkt(0x82, sub);
+            if (this.pingTimer) clearInterval(this.pingTimer);
+            this.pingTimer = setInterval(() => this.sendPkt(0xC0, new Uint8Array(0)), 30000);
+          } else if (type === 3) {
+            const tLen = (body[0] << 8) | body[1];
+            const payload = new TextDecoder().decode(body.slice(2 + tLen));
+            try { this.onMsg(JSON.parse(payload)); } catch (_) {}
+          }
+        }
+      }
+      publish(obj) {
+        if (!this.ws || this.ws.readyState !== 1) return;
+        const t = this.encStr(this.topic);
+        const p = new TextEncoder().encode(JSON.stringify(obj));
+        const body = new Uint8Array(t.length + p.length);
+        body.set(t); body.set(p, t.length);
+        this.sendPkt(0x30, body);
+      }
+    }
+
+    // =========================================================================
+    // 6. STATE, ROUTING & DUAL-ENGINE REAL-TIME SYNC (STRICTLY 3 ASSIGNED TEAMS)
+    // =========================================================================
+    const params = new URLSearchParams(window.location.search);
+    const ROOM_CODE = (params.get('room') || '261A').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || '261A';
+    const ROLE = ['lobby', 'screen', 'teacher', 'team1', 'team2', 'team3'].includes(params.get('role')) ? params.get('role') : 'lobby';
+    if (ROLE === 'screen') document.body.classList.add('role-screen');
+
+    const STORAGE_KEY = `xmas_261a_state_${ROOM_CODE}`;
+    const CHANNEL_NAME = `xmas_261a_bc_${ROOM_CODE}`;
+    const MQTT_TOPIC = `xmas261a/${ROOM_CODE}/sync`;
+    const isTeamRole = () => ROLE === 'team1' || ROLE === 'team2' || ROLE === 'team3';
+
+    function createTeam(id, name, color) {
+      return {
+        id, name, color,
+        weights: emptyWeights(),
+        lastPigment: null,
+        tossCount: 0,
+        rounds: Array.from({ length: 11 }, (_, i) => ({
+          idx: i, mixedHex: null, dE: null, acc: null, diag: '', locked: false, weights: null
+        })),
+        selectedMaterial: null,
+        penalty: false,
+        mixLog: [],
+        strokes: []
+      };
+    }
+
+    function createInitialState() {
+      return {
+        room: ROOM_CODE,
+        phase: 'lobby', // lobby | practice | round | pick | custom | draw | awards | timelapse
+        roundIdx: 0,
+        roundReveal: false,
+        scoringMode: 'accuracy',
+        gameLocked: false,
+        wasTimerRunningBeforeLock: false,
+        wasTlPlayingBeforeLock: false,
+        timerRunning: false,
+        timerRemaining: 40,
+        timerEndAt: null,
+        drawDuration: 120,
+        awardRevealStep: 0,
+        targets: PRESETS.slice(0, 8).map(p => ({ id: p.id, name: p.name, hex: p.hex, lab: p.lab, recipe: p.recipe })),
+        tlSync: { target: 'team1', mode: 'all', playing: false, speed: 2, progress: 0 },
+        teams: {
+          team1: createTeam('team1', '紅鹿隊', '#C2493D'),
+          team2: createTeam('team2', '松杉隊', '#2F6E55'),
+          team3: createTeam('team3', '星藍隊', '#36648B')
+        },
+        updatedAt: Date.now()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const s = JSON.parse(raw);
+          if (s && s.teams && s.teams.team1 && s.teams.team3) {
+            if (typeof s.gameLocked !== 'boolean') s.gameLocked = false;
+            if (typeof s.wasTimerRunningBeforeLock !== 'boolean') s.wasTimerRunningBeforeLock = false;
+            if (typeof s.wasTlPlayingBeforeLock !== 'boolean') s.wasTlPlayingBeforeLock = false;
+            const validMatIds = new Set(MATERIALS.map(m => m.id));
+            Object.values(s.teams).forEach(t => {
+              if (t.selectedMaterial && !validMatIds.has(t.selectedMaterial)) t.selectedMaterial = null;
+            });
+            return s;
+          }
+        }
+      } catch (_) {}
+      return createInitialState();
+    }
+
+    let state = loadState();
+    let connStatus = 'local';
+    let baseUrlOverride = window.location.origin + window.location.pathname;
+    let quickOpen = false;
+    let activeDrawApi = null;
+    let tlLocalTimer = null;
+
+    // Practice local state
+    let practice = {
+      tab: 'mix', target: PRESETS[0], showRecipe: false,
+      weights: emptyWeights(), tossCount: 0,
+      savedColors: ['#C2493D', '#2F6E55', '#36648B', '#FBF6EE'],
+      strokes: []
+    };
+
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+    const mqtt = new MiniMQTT(
+      ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8084/mqtt'],
+      `x261a_${ROOM_CODE}_${ROLE}_${Math.random().toString(36).slice(2, 6)}`,
+      MQTT_TOPIC,
+      msg => handleRemoteMsg(msg),
+      st => { connStatus = st; updateConnBadgeOnly(); }
+    );
+
+    function broadcastMsg(msg) {
+      try { if (bc) bc.postMessage(msg); } catch (_) {}
+      try { mqtt.publish({ ...msg, _sender: ROLE }); } catch (_) {}
+    }
+
+    function saveState(broadcast = true) {
+      state.updatedAt = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      if (broadcast) broadcastMsg({ type: 'STATE', payload: state });
+    }
+
+    function handleRemoteMsg(msg) {
+      if (!msg || msg._sender === ROLE) return;
+      if (msg.type === 'STATE' && msg.payload) {
+        const prevPhase = state.phase;
+        const prevAward = state.awardRevealStep;
+        state = msg.payload;
+        if (ROLE === 'screen' && state.phase === 'awards' && state.awardRevealStep > prevAward) {
+          sfxFanfare(); launchConfetti();
+        }
+        if (isTeamRole() && state.phase === 'draw' && prevPhase === 'draw' && activeDrawApi) {
+          updateTimerDomOnly();
+          renderLockOverlay();
+          return;
+        }
+        render();
+      } else if (msg.type === 'STROKE' && state.teams[msg.teamId]) {
+        state.teams[msg.teamId].strokes.push(msg.stroke);
+        if (ROLE === 'screen' && state.phase === 'draw') {
+          renderStrokesOnCanvas(document.getElementById('scr_cv_' + msg.teamId), state.teams[msg.teamId].strokes);
+        }
+      }
+    }
+
+    if (bc) bc.onmessage = ev => handleRemoteMsg(ev.data);
+    window.addEventListener('storage', e => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const prevPhase = state.phase;
+          state = JSON.parse(e.newValue);
+          if (isTeamRole() && state.phase === 'draw' && prevPhase === 'draw' && activeDrawApi) {
+            updateTimerDomOnly();
+            renderLockOverlay();
+            return;
+          }
+          render();
+        } catch (_) {}
+      }
+    });
+
+    function getCurrentRoundIdx() {
+      return state.phase === 'custom' ? (8 + Math.min(2, state.roundIdx)) : Math.min(7, state.roundIdx);
+    }
+
+    function computeScores() {
+      const list = Object.values(state.teams);
+      const totals = { team1: 0, team2: 0, team3: 0 };
+      const accSums = { team1: 0, team2: 0, team3: 0 };
+      const deSums = { team1: 0, team2: 0, team3: 0 };
+      const counts = { team1: 0, team2: 0, team3: 0 };
+
+      for (let r = 0; r < 8; r++) {
+        list.forEach(t => {
+          const rd = t.rounds[r];
+          if (rd && rd.locked && rd.acc !== null) {
+            accSums[t.id] += rd.acc; deSums[t.id] += rd.dE; counts[t.id]++;
+          }
+        });
+        if (state.scoringMode === 'accuracy') {
+          list.forEach(t => { const rd = t.rounds[r]; totals[t.id] += (rd && rd.locked && rd.acc !== null) ? rd.acc : 0; });
+        } else {
+          const pts = [100, 80, 60];
+          const ranked = list.map(t => ({ id: t.id, acc: (t.rounds[r] && t.rounds[r].locked && t.rounds[r].acc !== null) ? t.rounds[r].acc : -1 }))
+            .sort((a, b) => b.acc - a.acc);
+          ranked.forEach((it, i) => {
+            if (it.acc >= 0) {
+              let p = pts[i] || 60;
+              if (i > 0 && it.acc === ranked[i - 1].acc) p = pts[i - 1] || 60;
+              totals[it.id] += p;
+            }
+          });
+        }
+      }
+      return list.map(t => {
+        const c = counts[t.id] || 1;
+        const baseScore = Math.round(totals[t.id] * 10) / 10;
+        const penalty = t.penalty ? 20 : 0;
+        return {
+          team: t,
+          baseScore,
+          penalty,
+          finalScore: Math.max(0, Math.round((baseScore - penalty) * 10) / 10),
+          avgAcc: Math.round((accSums[t.id] / c) * 10) / 10,
+          avgDE: Math.round((deSums[t.id] / c) * 10) / 10
+        };
+      }).sort((a, b) => b.finalScore - a.finalScore || a.avgDE - b.avgDE);
+    }
+
+    // Countdown tick (paused completely when gameLocked)
+    setInterval(() => {
+      if (state.gameLocked || !state.timerRunning || !state.timerEndAt) return;
+      const rem = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+      if (rem !== state.timerRemaining) {
+        const prev = state.timerRemaining;
+        state.timerRemaining = rem;
+        if (rem <= 10 && rem > 0 && rem < prev && (ROLE === 'screen' || isTeamRole())) sfxTick();
+        updateTimerDomOnly();
+        if (rem === 0 && (ROLE === 'teacher' || ROLE === 'screen')) {
+          state.timerRunning = false; state.timerEndAt = null;
+          sfxBell();
+          if (state.phase === 'round' || state.phase === 'custom') autoLockAllTeams();
+          saveState(); render();
+        }
+      }
+    }, 200);
+
+    function autoLockAllTeams() {
+      const rIdx = getCurrentRoundIdx();
+      Object.values(state.teams).forEach(t => { if (!t.rounds[rIdx].locked) lockTeamRound(t, rIdx, false); });
+      if (state.phase === 'round') state.roundReveal = true;
+    }
+
+    function lockTeamRound(team, rIdx, doSave = true) {
+      const m = mixPigments(team.weights);
+      const slot = team.rounds[rIdx];
+      slot.mixedHex = m.hex; slot.locked = true; slot.weights = { ...team.weights };
+      if (rIdx < 8) {
+        const res = calcScore(m, state.targets[rIdx]);
+        slot.dE = res.dE; slot.acc = res.acc; slot.diag = res.diag;
+      } else {
+        slot.dE = null; slot.acc = null; slot.diag = '已存入專屬畫畫顏料盤';
+      }
+      team.mixLog.push({ r: rIdx, t: 'lock', hex: m.hex, tot: totalParts(team.weights) });
+      if (doSave) { sfxBell(); saveState(); }
+    }
+
+    function toggleGameLock() {
+      if (!state.gameLocked) {
+        state.gameLocked = true;
+        state.wasTimerRunningBeforeLock = !!state.timerRunning;
+        if (state.timerRunning && state.timerEndAt) {
+          state.timerRemaining = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+        }
+        state.timerRunning = false;
+        state.timerEndAt = null;
+        state.wasTlPlayingBeforeLock = !!(state.tlSync && state.tlSync.playing);
+        if (state.tlSync) state.tlSync.playing = false;
+      } else {
+        state.gameLocked = false;
+        if (state.wasTimerRunningBeforeLock && state.timerRemaining > 0) {
+          state.timerRunning = true;
+          state.timerEndAt = Date.now() + state.timerRemaining * 1000;
+        }
+        state.wasTimerRunningBeforeLock = false;
+        if (state.wasTlPlayingBeforeLock && state.tlSync) {
+          state.tlSync.playing = true;
+        }
+        state.wasTlPlayingBeforeLock = false;
+      }
+      sfxBell();
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 7. SHARED RENDER COMPONENTS
+    // =========================================================================
+    function updateConnBadgeOnly() {
+      const el = document.getElementById('connBadge');
+      if (!el) return;
+      el.className = 'badge ' + (connStatus === 'connected' ? 'ok' : connStatus === 'connecting' ? 'wait' : 'local');
+      el.innerHTML = `<span class="dot-pulse"></span>${connStatus === 'connected' ? '🟢 跨裝置即時連線' : connStatus === 'connecting' ? '⚪ 連線中' : '🟡 本機同步（離線）'}`;
+    }
+
+    function renderLockOverlay() {
+      const root = document.getElementById('lockOverlayRoot');
+      if (!root) return;
+      if (!state.gameLocked || ROLE === 'teacher' || ROLE === 'lobby') {
+        root.innerHTML = '';
+        return;
+      }
+      root.innerHTML = `
+        <div class="lock-overlay">
+          <div class="lock-box">
+            <div style="font-size:3.2rem;margin-bottom:8px;">🔒</div>
+            <h2 style="margin:0 0 8px;color:var(--berry);font-size:1.7rem;">遊戲已鎖定暫停</h2>
+            <p class="text-sm font-bold" style="margin:0;color:var(--ink-soft);">
+              ${ROLE === 'screen' ? '老師已暫停全場進度，等待老師解除鎖定繼續…' : '請先停下手邊操作，等待老師解除鎖定後繼續！'}
+            </p>
+          </div>
+        </div>`;
+    }
+
+    function renderTopBar() {
+      const labels = {
+        lobby: '🏠 大廳與掃碼', screen: '📺 Apple TV 大螢幕', teacher: '🎛️ 老師遙控端',
+        team1: `🎨 ${state.teams.team1.name}`, team2: `🎨 ${state.teams.team2.name}`, team3: `🎨 ${state.teams.team3.name}`
+      };
+      return `
+      <header class="topbar">
+        <div class="brand">
+          <span style="font-size:1.3rem;">🎄</span>
+          <div>
+            <div class="brand-title">26-27_1A 聖誕分組遊戲 — 藝術家調色與畫畫大師</div>
+            <div class="brand-sub">房號：${ROOM_CODE} ｜ 身份：${labels[ROLE]}</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          ${state.gameLocked ? `<span class="badge" style="background:var(--berry);border-color:#fff;">🔒 已鎖定暫停</span>` : ''}
+          <span id="connBadge" class="badge ${connStatus === 'connected' ? 'ok' : connStatus === 'connecting' ? 'wait' : 'local'}">
+            <span class="dot-pulse"></span>${connStatus === 'connected' ? '🟢 跨裝置即時連線' : connStatus === 'connecting' ? '⚪ 連線中' : '🟡 本機同步（離線）'}
+          </span>
+          <button class="btn btn-sm btn-outline" id="muteToggleBtn">${muted ? '🔇 已靜音' : '🔊 音效開'}</button>
+        </div>
+      </header>`;
+    }
+
+    function renderTimerWidget(maxSec = 40) {
+      const rem = state.timerRemaining;
+      const urgent = rem <= 10 && state.timerRunning && !state.gameLocked;
+      const circ = 2 * Math.PI * 17;
+      const off = circ * (1 - Math.min(1, rem / maxSec));
+      return `
+        <div id="globalTimerBox" class="timer-box ${urgent ? 'urgent' : ''}">
+          <svg class="timer-svg" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="17" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="4"/>
+            <circle id="globalTimerRing" cx="20" cy="20" r="17" fill="none" stroke="${urgent ? '#A6343F' : '#B88D44'}" stroke-width="4" stroke-dasharray="${circ}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+          </svg>
+          <span id="globalTimerNum" class="timer-num">${rem}s</span>
+        </div>`;
+    }
+    function updateTimerDomOnly() {
+      const maxSec = state.phase === 'draw' ? (state.drawDuration || 120) : 40;
+      const rem = state.timerRemaining;
+      const num = document.getElementById('globalTimerNum');
+      const ring = document.getElementById('globalTimerRing');
+      const box = document.getElementById('globalTimerBox');
+      const bar = document.getElementById('globalTimerBar');
+      if (num) num.textContent = rem + 's';
+      if (ring) {
+        const circ = 2 * Math.PI * 17;
+        ring.setAttribute('stroke-dashoffset', circ * (1 - Math.min(1, rem / maxSec)));
+        ring.setAttribute('stroke', rem <= 10 ? '#A6343F' : '#B88D44');
+      }
+      if (box) box.classList.toggle('urgent', rem <= 10 && state.timerRunning && !state.gameLocked);
+      if (bar) { bar.style.width = `${Math.min(100, (rem / maxSec) * 100)}%`; bar.classList.toggle('urgent', rem <= 10); }
+    }
+
+    function renderBeaker(hex, tot, idPrefix, opts = {}) {
+      const pct = Math.min(100, (tot / 10) * 100);
+      return `
+        <div class="beaker-stage ${opts.mini ? 'mini' : ''}">
+          <div class="pour-stream" id="${idPrefix}_stream"></div>
+          <div class="toss-badge" id="${idPrefix}_toss">倒掉一半 ×${opts.tossCount || 1}</div>
+          <div class="glass-beaker" id="${idPrefix}_beaker">
+            <div class="liquid-fill" id="${idPrefix}_liquid" style="height:${pct}%;background-color:${hex};"></div>
+            <div class="beaker-gloss"></div>
+            <div class="beaker-ticks"><span class="major"></span><span></span><span class="major"></span><span></span><span class="major"></span></div>
+          </div>
+          <div class="text-xs font-black mt-2">已用 ${fmtParts(tot)} / 10 份</div>
+        </div>`;
+    }
+
+    function renderPaletteDots(weights) {
+      const items = PIGMENTS.filter(p => (weights[p.id] || 0) > 0.01);
+      if (!items.length) return `<span class="text-xs" style="color:var(--ink-soft);">尚未加入顏料</span>`;
+      return items.map(p => `<span class="dot-chip"><i style="background:${p.hex};"></i>${p.name} ${fmtParts(weights[p.id])}</span>`).join('');
+    }
+
+    function renderRatioBar(weights, mini = false) {
+      const tot = totalParts(weights);
+      if (tot <= 0.001) return `<div class="ratio-bar ${mini ? 'mini' : ''}"></div>`;
+      return `<div class="ratio-bar ${mini ? 'mini' : ''}">${PIGMENTS.map(p => {
+        const w = weights[p.id] || 0;
+        return w > 0 ? `<div style="width:${(w / tot) * 100}%;background:${p.hex};"></div>` : '';
+      }).join('')}</div>`;
+    }
+
+    function renderTeamRefCard(team) {
+      const mat = getMaterialById(team.selectedMaterial);
+      return `
+        <div class="ref-card">
+          <div class="text-xs font-black mb-2" style="color:var(--pine);">本組指定素材</div>
+          ${renderMaterialImgBox(mat)}
+          <div class="font-black mt-2" style="color:var(--walnut);">${mat ? mat.name : '尚未指定'}</div>
+        </div>`;
+    }
+
+    function renderAllMaterialsSidePanel() {
+      const teams = Object.values(state.teams);
+      return `
+        <div class="ref-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="text-xs font-black" style="color:var(--pine);">三組指定素材原圖</div>
+          ${MATERIALS.map(m => {
+            const owner = teams.find(t => t.selectedMaterial === m.id);
+            return `
+              <div style="border:1.5px solid ${owner ? owner.color : 'var(--border)'};border-radius:12px;padding:6px;background:#fff;">
+                ${renderMaterialImgBox(m)}
+                <div class="flex items-center justify-between text-xs font-black mt-2">
+                  <span>${m.name}</span>
+                  <span style="color:${owner ? owner.color : 'var(--ink-soft)'};">${owner ? owner.name : '未選'}</span>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    // =========================================================================
+    // 8. VIEWS: LOBBY / SCREEN / TEACHER / TEAM
+    // =========================================================================
+    function renderLobbyView() {
+      const cards = [
+        { r: 'teacher', title: '老師遙控端', sub: 'iPad / iPhone 控場' },
+        { r: 'team1', title: state.teams.team1.name, sub: '第 1 組平板' },
+        { r: 'team2', title: state.teams.team2.name, sub: '第 2 組平板' },
+        { r: 'team3', title: state.teams.team3.name, sub: '第 3 組平板' }
+      ];
+      return `
+      ${renderTopBar()}
+      <main class="container" style="max-width:1100px;">
+        <div class="card mb-3 flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 style="margin:0;color:var(--pine);font-size:1.5rem;">🎄 歡迎進入聖誕調色與畫畫大廳</h2>
+            <p class="text-xs mt-2" style="color:var(--ink-soft);">直接委派 3 組（紅鹿隊 / 松杉隊 / 星藍隊）・純離線 QR Code 掃碼即入</p>
+          </div>
+          <a href="?room=${ROOM_CODE}&role=screen" class="btn btn-lg btn-pine" style="text-decoration:none;">📺 開啟 Apple TV 大螢幕</a>
+        </div>
+
+        <div class="card mb-3">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div class="font-black">已直接委派組別</div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold">Base URL：</label>
+              <input id="baseUrlInput" type="text" value="${baseUrlOverride}" style="width:240px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:0.78rem;" />
+            </div>
+          </div>
+          ${window.location.protocol === 'file:' ? `<div class="text-xs mb-3" style="background:#FFF3CD;color:#664D03;padding:8px 12px;border-radius:10px;">目前以本機 file:// 開啟；如欲讓 iPad/iPhone 跨裝置掃碼連線，請於上方輸入區域網路或託管網址前綴。</div>` : ''}
+          <div class="grid-3">
+            ${Object.values(state.teams).map((t, i) => `
+              <div class="flex items-center gap-2" style="padding:10px 12px;border-radius:12px;background:var(--bg-2);border:2px solid ${t.color};">
+                <span style="width:14px;height:14px;border-radius:50%;background:${t.color};flex-shrink:0;"></span>
+                <span class="font-black" style="color:var(--ink);">第 ${i + 1} 組：${t.name}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="qr-grid">
+          ${cards.map(c => `
+            <div class="qr-card">
+              <div class="font-black" style="color:var(--pine);">${c.title}</div>
+              <div class="text-xs" style="color:var(--ink-soft);">${c.sub}</div>
+              <canvas id="qr_${c.r}"></canvas>
+              <a class="btn btn-sm btn-outline w-full" href="?room=${ROOM_CODE}&role=${c.r}" target="_blank" style="text-decoration:none;">新分頁開啟</a>
+            </div>`).join('')}
+        </div>
+      </main>`;
+    }
+
+    function renderScreenView() {
+      const p = state.phase;
+      let body = '';
+      if (p === 'lobby') {
+        body = `<div class="card-dark text-center" style="padding:56px 20px;">
+          <div style="font-size:3.2rem;">🎨🎄</div>
+          <h2 style="color:var(--gold-bright);font-size:2.2rem;margin:10px 0;">26-27_1A 聖誕分組遊戲</h2>
+          <p style="color:#E5DAC8;">等待老師從 iPad / iPhone 遙控端切換進入練習室或正式賽！</p>
+        </div>`;
+      } else if (p === 'practice') {
+        body = `<div class="card-dark text-center" style="padding:56px 20px;">
+          <div style="font-size:3rem;">🧪🖌️</div>
+          <h2 style="color:var(--gold-bright);font-size:2rem;margin:10px 0;">練習室開放中</h2>
+          <p style="color:#E5DAC8;">3 組正於平板體驗「9 色 Kubelka-Munk 倒杯調色」與「自由畫畫練習」</p>
+        </div>`;
+      } else if (p === 'round' || p === 'custom') {
+        const rIdx = getCurrentRoundIdx(), isRound = p === 'round', tg = isRound ? state.targets[rIdx] : null;
+        body = `
+          <div class="card-dark mb-3 flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+              ${isRound ? `<div style="width:58px;height:58px;border-radius:14px;border:3px solid #fff;background:${tg.hex};"></div>` : `<div style="font-size:2.2rem;">🌈</div>`}
+              <div>
+                <div class="text-xs font-bold" style="color:var(--gold-bright);">${isRound ? `正式調色 第 ${rIdx + 1} / 8 輪` : `自選顏色 第 ${state.roundIdx + 1} / 3 輪`}</div>
+                <div style="font-size:1.55rem;font-weight:900;">${isRound ? tg.name : '自由調配專屬畫畫顏料'}</div>
+              </div>
+            </div>
+            ${renderTimerWidget(40)}
+          </div>
+          <div class="timer-bar-wrap mb-3"><div id="globalTimerBar" class="timer-bar-fill ${state.timerRemaining <= 10 ? 'urgent' : ''}" style="width:${(state.timerRemaining / 40) * 100}%"></div></div>
+          <div class="grid-3">
+            ${Object.values(state.teams).map(t => {
+              const slot = t.rounds[rIdx];
+              const w = slot.locked && slot.weights ? slot.weights : t.weights;
+              const hex = slot.locked ? slot.mixedHex : mixPigments(t.weights).hex;
+              return `
+              <div class="card-dark" style="border-top:5px solid ${t.color};">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-black" style="font-size:1.15rem;color:var(--gold-bright);">${t.name}</span>
+                  <span class="badge">${slot.locked ? '✅ 已鎖定' : '調色中'}</span>
+                </div>
+                ${renderBeaker(hex, totalParts(w), 'scr_' + t.id, { mini: true, tossCount: t.tossCount })}
+                <div class="mt-2">${renderRatioBar(w, true)}</div>
+                <div class="flex justify-between text-xs mt-2" style="color:#DFD5C3;">
+                  <span>最近：${t.lastPigment ? PIGMENTS.find(x => x.id === t.lastPigment)?.name || '-' : '-'}</span>
+                  <span>倒掉一半：${t.tossCount} 次</span>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2">${renderPaletteDots(w)}</div>
+                ${state.roundReveal && isRound && slot.locked ? `
+                  <div class="mt-2 text-center" style="background:rgba(184,141,68,0.2);border:1.5px solid var(--gold);border-radius:12px;padding:8px;">
+                    <div style="font-size:1.4rem;font-weight:900;color:var(--gold-bright);">${slot.acc.toFixed(1)}% <span class="text-xs">(ΔE ${slot.dE})</span></div>
+                    <div class="text-xs mt-1">${slot.diag}</div>
+                  </div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else if (p === 'pick') {
+        const ranked = computeScores();
+        const teams = Object.values(state.teams);
+        body = `
+          <div class="card-dark text-center mb-3">
+            <h2 style="margin:0;color:var(--gold-bright);">🏅 8 輪調色排名 — 按分數高低選取指定素材</h2>
+          </div>
+          <div class="grid-3 mb-3">
+            ${MATERIALS.map(m => {
+              const owner = teams.find(t => t.selectedMaterial === m.id);
+              return `
+              <div class="card text-center" style="border:3px solid ${owner ? owner.color : 'var(--gold)'};padding:12px;">
+                ${renderMaterialImgBox(m)}
+                <div class="flex items-center justify-between mt-2">
+                  <span class="font-black" style="color:var(--pine);">${m.name}</span>
+                  <span class="text-xs font-black" style="padding:3px 10px;border-radius:999px;background:${owner ? owner.color : 'var(--bg-2)'};color:${owner ? '#fff' : 'var(--ink-soft)'};">
+                    ${owner ? `已選：${owner.name}` : '待選擇'}
+                  </span>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="grid-3">
+            ${ranked.map((it, i) => {
+              const mat = getMaterialById(it.team.selectedMaterial);
+              return `<div class="card-dark text-center" style="border-top:5px solid ${it.team.color};">
+                <div class="badge mb-2">第 ${i + 1} 名（第 ${i + 1} 順位選圖）</div>
+                <div style="font-size:1.35rem;font-weight:900;color:var(--gold-bright);">${it.team.name}</div>
+                <div style="font-size:1.85rem;font-weight:900;margin:4px 0;">${it.baseScore.toFixed(1)} 分</div>
+                <div class="text-xs mb-2">平均色準 ${it.avgAcc}% ｜ 平均 ΔE ${it.avgDE}</div>
+                <div style="background:rgba(255,255,255,0.12);border-radius:12px;padding:10px;">
+                  ${mat ? `${renderMaterialImgBox(mat, 'max-height:140px;')}<div class="font-bold mt-2">${mat.name}</div>` : `<div class="text-sm">挑選中…</div>`}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      } else if (p === 'draw') {
+        body = `
+          <div class="flex items-center justify-between mb-2">
+            <div class="font-black" style="color:var(--gold-bright);font-size:1.3rem;">🖌️ 畫畫挑戰即時轉播</div>
+            ${renderTimerWidget(state.drawDuration || 120)}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 220px;gap:14px;align-items:start;">
+            <div class="grid-3">
+              ${Object.values(state.teams).map(t => {
+                const mat = getMaterialById(t.selectedMaterial);
+                return `<div class="card-dark" style="border-top:5px solid ${t.color};">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-black" style="color:var(--gold-bright);">${t.name}</span>
+                    <span class="badge">${mat ? mat.name : '未指定'}</span>
+                  </div>
+                  <div class="draw-wrap" style="border-color:var(--gold);"><canvas id="scr_cv_${t.id}"></canvas></div>
+                  ${t.penalty ? `<div class="mt-2 text-center text-xs font-black" style="background:var(--berry);padding:4px 8px;border-radius:8px;">⚠ 未畫出指定素材 (−20 分)</div>` : ''}
+                </div>`;
+              }).join('')}
+            </div>
+            <div>${renderAllMaterialsSidePanel()}</div>
+          </div>`;
+      } else if (p === 'awards') {
+        const ranked = computeScores();
+        const slots = [
+          { it: ranked[1], lbl: '第 2 名', icon: '🥈', h: 175, bg: '#6C7A89', step: 2 },
+          { it: ranked[0], lbl: '第 1 名', icon: '👑', h: 230, bg: '#B88D44', step: 3 },
+          { it: ranked[2], lbl: '第 3 名', icon: '🥉', h: 130, bg: '#9C6239', step: 1 }
+        ];
+        body = `
+          <div class="text-center mb-3"><h2 style="margin:0;color:var(--gold-bright);font-size:2.1rem;">🏆 頒獎典禮</h2></div>
+          <div class="podium-wrap">
+            ${slots.map(s => {
+              const rev = state.awardRevealStep >= s.step;
+              return `<div class="podium-col ${rev ? 'revealed' : ''}">
+                <div style="font-size:2.5rem;">${s.icon}</div>
+                <div class="font-black" style="font-size:1.25rem;color:var(--gold-bright);">${rev ? s.it.team.name : '即將揭曉'}</div>
+                <div class="text-xs mb-2">${rev ? `${s.it.finalScore.toFixed(1)} 分 ${s.it.penalty ? '(−20)' : ''}` : ''}</div>
+                <div class="podium-pedestal" style="height:${s.h}px;background:${s.bg};">${s.lbl}</div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="card mt-3">
+            <table class="score-tbl">
+              <thead><tr><th>名次</th><th>組別</th><th>8輪調色總分</th><th>平均色準%</th><th>平均 ΔE</th><th>素材核對</th><th>最終總分</th></tr></thead>
+              <tbody>
+                ${ranked.map((r, i) => `<tr>
+                  <td class="font-black">${i + 1}</td>
+                  <td class="font-black" style="color:${r.team.color};">${r.team.name}</td>
+                  <td>${r.baseScore.toFixed(1)}</td>
+                  <td>${r.avgAcc}%</td>
+                  <td>${r.avgDE}</td>
+                  <td>${r.penalty ? '<span style="color:var(--berry);font-weight:900;">−20 分</span>' : '通過'}</td>
+                  <td class="font-black" style="font-size:1.05rem;">${r.finalScore.toFixed(1)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (p === 'timelapse') {
+        body = renderTimelapseTheater();
+      }
+      return `${renderTopBar()}<main class="container">${body}</main>`;
+    }
+
+    function renderTimelapseTheater() {
+      const target = state.tlSync.target;
+      const mode = state.tlSync.mode;
+      const teamIds = target === 'all' ? ['team1', 'team2', 'team3'] : [target];
+      return `
+        <div class="card-dark">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div class="font-black" style="color:var(--gold-bright);font-size:1.25rem;">🎬 完整縮時回顧影院（調色 → 畫畫）</div>
+            <div class="flex flex-wrap gap-2">
+              ${['team1', 'team2', 'team3', 'all'].map(id => `<button class="btn btn-sm ${target === id ? 'btn-gold' : 'btn-outline'}" data-tl-target="${id}">${id === 'all' ? '三組同播' : state.teams[id].name}</button>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <div class="flex gap-2">
+              ${[{ id: 'all', l: '完整：調色→畫畫' }, { id: 'mix', l: '只看調色' }, { id: 'draw', l: '只看畫畫' }].map(m =>
+                `<button class="btn btn-sm ${mode === m.id ? 'btn-pine' : 'btn-outline'}" data-tl-mode="${m.id}">${m.l}</button>`).join('')}
+            </div>
+            <div class="flex gap-2">
+              <button class="btn btn-sm btn-gold" id="tlPlayBtn">${state.tlSync.playing ? '⏸ 暫停' : '▶ 播放'}</button>
+              <button class="btn btn-sm btn-outline" id="tlRestartBtn">↺ 重頭</button>
+              ${[1, 2, 4, 8].map(sp => `<button class="btn btn-sm ${state.tlSync.speed === sp ? 'btn-gold' : 'btn-outline'}" data-tl-spd="${sp}">${sp}×</button>`).join('')}
+            </div>
+          </div>
+          <div class="tl-seg-bar">
+            <div class="tl-seg-pill" id="tlSeg1">正式 8 輪調色</div>
+            <div class="tl-seg-pill" id="tlSeg2">自選 3 輪調色</div>
+            <div class="tl-seg-pill" id="tlSeg3">畫畫過程</div>
+          </div>
+          <input type="range" min="0" max="100" value="${state.tlSync.progress || 0}" class="tl-scrubber mb-3" id="tlScrubber" />
+          <div class="${teamIds.length === 3 ? 'grid-3' : 'grid-2'}">
+            ${teamIds.map(tid => `
+              <div style="background:#FBF6EE;color:var(--ink);border-radius:16px;padding:12px;">
+                <div class="font-black text-sm mb-2" style="color:${state.teams[tid].color};">${state.teams[tid].name} <span id="tl_lbl_${tid}" style="font-weight:700;color:var(--ink-soft);"></span></div>
+                ${renderBeaker('#FBF6EE', 0, 'tlb_' + tid, { mini: true, tossCount: 0 })}
+                <div class="draw-wrap mt-2"><canvas id="tl_cv_${tid}"></canvas></div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }
+
+    function bindTimelapse() {
+      if (tlLocalTimer) { clearInterval(tlLocalTimer); tlLocalTimer = null; }
+      const target = state.tlSync.target;
+      const mode = state.tlSync.mode;
+      const teamIds = target === 'all' ? ['team1', 'team2', 'team3'] : [target];
+      const scrub = document.getElementById('tlScrubber');
+
+      const drawAt = pct => {
+        teamIds.forEach(tid => {
+          const t = state.teams[tid];
+          const ml = mode !== 'draw' ? (t.mixLog || []) : [];
+          const st = mode !== 'mix' ? (t.strokes || []) : [];
+          const totSteps = Math.max(1, ml.length + st.length);
+          const idx = Math.floor((pct / 100) * totSteps);
+          const mIdx = Math.min(ml.length, idx);
+          const dIdx = Math.max(0, idx - ml.length);
+
+          if (ml.length) {
+            const ev = ml[Math.max(0, mIdx - 1)];
+            const liq = document.getElementById(`tlb_${tid}_liquid`);
+            if (liq) { liq.style.height = `${Math.min(100, ((ev.tot || 0) / 10) * 100)}%`; liq.style.backgroundColor = ev.hex; }
+            const lbl = document.getElementById(`tl_lbl_${tid}`);
+            if (lbl) lbl.textContent = `｜${ev.r < 8 ? '指定' + (ev.r + 1) : '自選' + (ev.r - 7)}・${ev.t === 'toss' ? '倒掉一半' : ev.t === 'lock' ? '鎖定' : '加顏料'}`;
+            document.getElementById('tlSeg1')?.classList.toggle('active', ev.r < 8 && idx <= ml.length);
+            document.getElementById('tlSeg2')?.classList.toggle('active', ev.r >= 8 && idx <= ml.length);
+          }
+          const cv = document.getElementById(`tl_cv_${tid}`);
+          if (cv) {
+            renderStrokesOnCanvas(cv, st.slice(0, dIdx));
+            if (dIdx > 0) document.getElementById('tlSeg3')?.classList.add('active');
+          }
+        });
+      };
+
+      if (scrub) scrub.oninput = () => { state.tlSync.progress = Number(scrub.value); drawAt(state.tlSync.progress); };
+      drawAt(state.tlSync.progress || 0);
+
+      if (state.tlSync.playing && !state.gameLocked) {
+        tlLocalTimer = setInterval(() => {
+          if (state.gameLocked) return;
+          state.tlSync.progress = Math.min(100, (state.tlSync.progress || 0) + state.tlSync.speed * 1.4);
+          if (scrub) scrub.value = state.tlSync.progress;
+          drawAt(state.tlSync.progress);
+          if (state.tlSync.progress >= 100) { state.tlSync.playing = false; clearInterval(tlLocalTimer); }
+        }, 120);
+      }
+    }
+
+    function renderTeacherView() {
+      const phases = [
+        { id: 'lobby', l: '大廳' }, { id: 'practice', l: '練習室' }, { id: 'round', l: '正式8輪' },
+        { id: 'pick', l: '選素材' }, { id: 'custom', l: '自選3輪' }, { id: 'draw', l: '畫畫' },
+        { id: 'awards', l: '頒獎台' }, { id: 'timelapse', l: '縮時回顧' }
+      ];
+      const ranked = computeScores();
+      return `
+      ${renderTopBar()}
+      <main class="container" style="max-width:980px;">
+        ${state.gameLocked ? `
+        <div class="lock-banner">
+          <div class="font-black">🔒 整個遊戲目前已鎖定暫停（倒計時與學生平板均已凍結）</div>
+          <button class="btn btn-sm btn-gold" id="tLockBannerBtn">🔓 解除鎖定繼續</button>
+        </div>` : ''}
+
+        <div class="card mb-3">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <div class="font-black">1. 階段控制與全場鎖定</div>
+            <div class="flex gap-2 flex-wrap">
+              <button class="btn btn-sm ${state.gameLocked ? 'btn-gold' : 'btn-berry'}" id="tLockGame">
+                ${state.gameLocked ? '🔓 解除鎖定繼續' : '🔒 鎖定暫停遊戲'}
+              </button>
+              <button class="btn btn-sm ${state.scoringMode === 'accuracy' ? 'btn-pine' : 'btn-outline'}" id="mAccBtn">準度直算</button>
+              <button class="btn btn-sm ${state.scoringMode === 'rank' ? 'btn-pine' : 'btn-outline'}" id="mRankBtn">排名加分</button>
+              <button class="btn btn-sm btn-outline" id="resetGameBtn">↺ 重開賽局</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">${phases.map(ph => `<button class="btn btn-sm ${state.phase === ph.id ? 'btn-gold' : 'btn-outline'}" data-phase="${ph.id}">${ph.l}</button>`).join('')}</div>
+        </div>
+
+        <div class="card mb-3">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-3">
+              <div class="font-black">2. 倒數與回合 ${state.phase === 'round' ? `(第 ${state.roundIdx + 1}/8 輪)` : state.phase === 'custom' ? `(第 ${state.roundIdx + 1}/3 輪)` : ''}</div>
+              ${renderTimerWidget(state.phase === 'draw' ? (state.drawDuration || 120) : 40)}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="btn btn-sm btn-pine" id="tStart" ${state.gameLocked ? 'disabled' : ''}>▶ 開始</button>
+              <button class="btn btn-sm btn-outline" id="tPause" ${state.gameLocked ? 'disabled' : ''}>⏸ 暫停</button>
+              <button class="btn btn-sm btn-outline" id="tReset40">↺ 40s</button>
+              <button class="btn btn-sm btn-berry" id="tReveal">強制收卷揭曉</button>
+              <button class="btn btn-sm btn-outline" id="tPrev">← 上一輪</button>
+              <button class="btn btn-sm btn-gold" id="tNext">開始下一輪 →</button>
+            </div>
+          </div>
+          ${state.phase === 'round' ? `<div class="text-xs mt-2" style="color:var(--pine);font-weight:700;">提示：正式調色時，進入「正式8輪」或按「開始下一輪 →」都會直接開始 40 秒倒計時。</div>` : ''}
+        </div>
+
+        ${state.phase === 'pick' || state.phase === 'draw' ? `
+        <div class="card mb-3">
+          <div class="font-black mb-2">指定素材預覽（你的三幅原圖）</div>
+          <div class="grid-3">
+            ${MATERIALS.map(m => `
+              <div style="border:1.5px solid var(--border);border-radius:12px;padding:8px;text-align:center;">
+                ${renderMaterialImgBox(m, 'max-height:110px;')}
+                <div class="text-xs font-black mt-2">${m.name}</div>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+
+        ${state.phase === 'awards' ? `
+        <div class="card mb-3">
+          <div class="font-black mb-2">3. 頒獎揭曉遙控</div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-outline" data-award="0">隱藏重來</button>
+            <button class="btn btn-sm btn-outline" data-award="1">🥉 揭曉第 3 名</button>
+            <button class="btn btn-sm btn-outline" data-award="2">🥈 揭曉第 2 名</button>
+            <button class="btn btn-sm btn-gold" data-award="3">👑 冠軍撒花！</button>
+          </div>
+        </div>` : ''}
+
+        ${state.phase === 'timelapse' ? `
+        <div class="card mb-3">
+          <div class="font-black mb-2">3. 遠端操控 Apple TV 縮時回顧</div>
+          <div class="flex flex-wrap gap-2 mb-2">
+            ${['team1', 'team2', 'team3', 'all'].map(id => `<button class="btn btn-sm ${state.tlSync.target === id ? 'btn-pine' : 'btn-outline'}" data-rt-target="${id}">${id === 'all' ? '三組同播' : state.teams[id].name}</button>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-gold" id="rtTlPlay" ${state.gameLocked ? 'disabled' : ''}>${state.tlSync.playing ? '⏸ 暫停大螢幕' : '▶ 播放大螢幕'}</button>
+            <button class="btn btn-sm btn-outline" id="rtTlReset" ${state.gameLocked ? 'disabled' : ''}>↺ 重頭</button>
+            ${[{ id: 'all', l: '完整' }, { id: 'mix', l: '只調色' }, { id: 'draw', l: '只畫畫' }].map(m =>
+              `<button class="btn btn-sm ${state.tlSync.mode === m.id ? 'btn-pine' : 'btn-outline'}" data-rt-mode="${m.id}">${m.l}</button>`).join('')}
+          </div>
+        </div>` : ''}
+
+        <div class="grid-3">
+          ${ranked.map((it, i) => `
+            <div class="card" style="border-top:5px solid ${it.team.color};">
+              <div class="flex items-center justify-between mb-2">
+                <div class="font-black">${i + 1}. ${it.team.name}</div>
+                <div class="font-black" style="color:var(--berry);">${it.finalScore.toFixed(1)} 分</div>
+              </div>
+              <div class="text-xs mb-2">平均色準 ${it.avgAcc}% ｜ 倒半 ${it.team.tossCount} 次</div>
+              <select data-mat-sel="${it.team.id}" class="w-full mb-2" style="padding:6px;border-radius:8px;border:1px solid var(--border);font-weight:700;">
+                <option value="">指派指定素材</option>
+                ${MATERIALS.map(m => `<option value="${m.id}" ${it.team.selectedMaterial === m.id ? 'selected' : ''}>${m.name}</option>`).join('')}
+              </select>
+              <button class="btn btn-sm w-full ${it.team.penalty ? 'btn-berry' : 'btn-outline'}" data-pen="${it.team.id}">
+                ${it.team.penalty ? '✓ 已扣 20 分（點擊復原）' : '未畫出指定素材 (−20 分)'}
+              </button>
+            </div>`).join('')}
+        </div>
+      </main>`;
+    }
+
+    function renderTeamView() {
+      const team = state.teams[ROLE];
+      const p = state.phase;
+      let body = '';
+      if (p === 'lobby') {
+        body = `<div class="card text-center" style="max-width:440px;margin:28px auto;">
+          <div style="font-size:3rem;">🎨</div>
+          <h2 style="color:${team.color};margin:8px 0;">${team.name}</h2>
+          <p class="text-sm" style="color:var(--ink-soft);">已委派組別，等待老師從遙控台開始練習室或正式賽…</p>
+        </div>`;
+      } else if (p === 'practice') {
+        const cur = mixPigments(practice.weights);
+        const tot = totalParts(practice.weights);
+        const sc = calcScore(cur, practice.target);
+        body = `
+          <div class="flex justify-center gap-2 mb-3">
+            <button class="btn ${practice.tab === 'mix' ? 'btn-gold' : 'btn-outline'}" id="pMixTab">🥣 調色練習</button>
+            <button class="btn ${practice.tab === 'draw' ? 'btn-gold' : 'btn-outline'}" id="pDrawTab">🖌️ 畫畫練習</button>
+          </div>
+          ${practice.tab === 'mix' ? `
+          <div class="card">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <select id="pTargetSel" style="padding:6px 10px;border-radius:10px;border:2px solid var(--border);font-weight:800;">
+                  ${PRESETS.map(pr => `<option value="${pr.id}" ${practice.target.id === pr.id ? 'selected' : ''}>${pr.name}</option>`).join('')}
+                </select>
+                <button class="btn btn-sm btn-outline" id="pRandBtn">🎲 隨機質感考題</button>
+              </div>
+              <button class="btn btn-sm btn-outline" id="pRecBtn">${practice.showRecipe ? '隱藏秘方' : '秘方提示'}</button>
+            </div>
+            ${practice.showRecipe ? `<div class="text-xs font-bold mb-2" style="background:var(--bg-2);padding:8px 12px;border-radius:10px;">參考比例：${Object.entries(practice.target.recipe).map(([k, v]) => `${PIGMENTS.find(x => x.id === k)?.name} ${v}份`).join(' ＋ ')}</div>` : ''}
+            <div class="grid-2 items-center">
+              <div class="text-center">
+                <div class="flex justify-center gap-3 mb-2">
+                  <div><div style="width:88px;height:88px;border-radius:14px;background:${practice.target.hex};border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.16);"></div><div class="text-xs font-bold mt-2">${practice.target.name}</div></div>
+                  <div><div style="width:88px;height:88px;border-radius:14px;background:${cur.hex};border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.16);"></div><div class="text-xs font-bold mt-2">色準 ${sc.acc.toFixed(1)}%</div></div>
+                </div>
+                <div class="text-xs font-bold" style="background:#EDF5F0;color:var(--pine);padding:8px;border-radius:10px;">ΔE ${sc.dE} ｜ ${sc.diag}</div>
+              </div>
+              <div>${renderBeaker(cur.hex, tot, 'prac', { tossCount: practice.tossCount })}${renderRatioBar(practice.weights)}</div>
+            </div>
+            <div class="pigment-grid mt-3">
+              ${PIGMENTS.map(pg => `<button class="pigment-btn" data-p-pig="${pg.id}" ${tot > 9.001 ? 'disabled' : ''}>
+                <span class="pigment-blob" style="background:${pg.hex};"></span><span class="pigment-name">${pg.name}</span>
+              </button>`).join('')}
+            </div>
+            <div class="flex gap-2 justify-center mt-3 flex-wrap">
+              <button class="btn btn-toss ${tot >= 9.5 ? 'urgent' : ''}" id="pTossBtn" ${tot <= 0 ? 'disabled' : ''}>🥣 倒掉一半</button>
+              <button class="btn btn-outline" id="pClearBtn">整杯倒空</button>
+              <button class="btn btn-pine" id="pSaveBtn" ${tot <= 0 ? 'disabled' : ''}>＋ 帶去畫畫練習</button>
+            </div>
+          </div>` : `
+          <div class="card">
+            <div class="draw-wrap mb-3"><canvas id="pracCv"></canvas></div>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div class="flex gap-2 flex-wrap">${practice.savedColors.map(c => `<button class="btn btn-sm" data-p-col="${c}" style="width:36px;height:36px;padding:0;background:${c};border:2px solid var(--border);"></button>`).join('')}<button class="btn btn-sm btn-outline" data-p-col="#FBF6EE">橡皮擦</button></div>
+              <button class="btn btn-sm btn-outline" id="pCvClear">清空畫布</button>
+            </div>
+          </div>`}`;
+      } else if (p === 'round' || p === 'custom') {
+        const rIdx = getCurrentRoundIdx(), isRound = p === 'round', tg = isRound ? state.targets[rIdx] : null;
+        const slot = team.rounds[rIdx], tot = totalParts(team.weights), curHex = slot.locked ? slot.mixedHex : mixPigments(team.weights).hex;
+        body = `
+          <div class="card">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div class="flex items-center gap-3">
+                ${isRound ? `<div style="width:46px;height:46px;border-radius:12px;background:${tg.hex};border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.2);"></div>` : `<span style="font-size:1.7rem;">🌈</span>`}
+                <div>
+                  <div class="text-xs font-bold" style="color:var(--berry);">${isRound ? `正式第 ${rIdx + 1}/8 輪` : `自選第 ${state.roundIdx + 1}/3 輪`}</div>
+                  <div class="font-black" style="font-size:1.2rem;">${isRound ? tg.name : '自由調配畫畫顏色'}</div>
+                </div>
+              </div>
+              ${renderTimerWidget(40)}
+            </div>
+            <div class="timer-bar-wrap mb-3"><div id="globalTimerBar" class="timer-bar-fill ${state.timerRemaining <= 10 ? 'urgent' : ''}" style="width:${(state.timerRemaining / 40) * 100}%"></div></div>
+            ${renderBeaker(curHex, slot.locked && slot.weights ? totalParts(slot.weights) : tot, 'stu', { tossCount: team.tossCount })}
+            <div class="mt-2 mb-2">${renderRatioBar(slot.locked && slot.weights ? slot.weights : team.weights)}</div>
+            <div class="flex flex-wrap gap-2 justify-center mb-3">${renderPaletteDots(slot.locked && slot.weights ? slot.weights : team.weights)}</div>
+            ${slot.locked ? `
+              <div class="text-center" style="background:#EDF5F0;border:2px solid var(--pine);border-radius:14px;padding:14px;">
+                <div class="font-black" style="color:var(--pine);">✅ 已鎖定提交</div>
+                ${state.roundReveal && isRound ? `<div class="font-black mt-2" style="font-size:1.45rem;color:var(--berry);">${slot.acc.toFixed(1)}% (ΔE ${slot.dE})</div><div class="text-xs mt-1">${slot.diag}</div>` : `<div class="text-xs mt-1">等待老師揭曉或跳去下一輪…</div>`}
+              </div>` : `
+              <div class="pigment-grid mb-3">
+                ${PIGMENTS.map(pg => `<button class="pigment-btn" data-s-pig="${pg.id}" ${tot > 9.001 ? 'disabled' : ''}>
+                  <span class="pigment-blob" style="background:${pg.hex};"></span><span class="pigment-name">${pg.name}</span>
+                </button>`).join('')}
+              </div>
+              <div class="flex gap-2 justify-center flex-wrap">
+                <button class="btn btn-lg btn-toss ${tot >= 9.5 ? 'urgent' : ''}" id="sTossBtn" ${tot <= 0 ? 'disabled' : ''}>🥣 倒掉一半</button>
+                <button class="btn btn-outline" id="sEmptyBtn" ${tot <= 0 ? 'disabled' : ''}>整杯倒空</button>
+                <button class="btn btn-lg btn-pine" id="sLockBtn" ${tot <= 0 ? 'disabled' : ''}>🔒 鎖定提交</button>
+              </div>`}
+          </div>`;
+      } else if (p === 'pick') {
+        const ranked = computeScores(), myRank = ranked.findIndex(x => x.team.id === ROLE) + 1;
+        const otherTeams = Object.values(state.teams).filter(t => t.id !== ROLE);
+        body = `<div class="card">
+          <h2 class="text-center" style="margin:0 0 10px;color:var(--pine);">按分數選取指定素材（本組排名：第 ${myRank} 名）</h2>
+          <div class="grid-3">${MATERIALS.map(m => {
+            const mine = team.selectedMaterial === m.id;
+            const takenBy = otherTeams.find(t => t.selectedMaterial === m.id);
+            return `<button class="card text-center" data-pick="${m.id}" ${takenBy ? 'disabled' : ''} style="padding:12px;border:3px solid ${mine ? 'var(--pine)' : takenBy ? takenBy.color : 'var(--border)'};background:${mine ? '#E8F3EC' : '#fff'};">
+              ${renderMaterialImgBox(m)}
+              <div class="font-black mt-2" style="color:var(--ink);">${m.name}</div>
+              <div class="text-xs font-bold mt-2" style="color:${mine ? 'var(--pine)' : takenBy ? takenBy.color : 'var(--ink-soft)'};">
+                ${mine ? '✅ 本組已選定' : takenBy ? `已被 ${takenBy.name} 選走` : '點擊選擇此幅畫'}
+              </div>
+            </button>`;
+          }).join('')}</div>
+        </div>`;
+      } else if (p === 'draw') {
+        const customColors = team.rounds.slice(8, 11).map((r, i) => ({ name: '自選' + (i + 1), hex: r.mixedHex || '#2A211B' }));
+        const spoils = team.rounds.slice(0, 8).filter(r => r.mixedHex).map((r, i) => ({ name: '色' + (i + 1), hex: r.mixedHex }));
+        body = `
+          <div style="display:grid;grid-template-columns:1fr 220px;gap:14px;align-items:start;">
+            <div class="card">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <span class="font-black">🖌️ 畫畫挑戰</span>
+                ${renderTimerWidget(state.drawDuration || 120)}
+              </div>
+              <div class="draw-wrap mb-3"><canvas id="stuCv"></canvas></div>
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold">專屬 3 色：</span>
+                  ${customColors.map(c => `<button class="btn btn-sm" data-dcol="${c.hex}" style="background:${c.hex};width:38px;height:38px;padding:0;border:2px solid var(--walnut);" title="${c.name}"></button>`).join('')}
+                  <button class="btn btn-sm btn-outline" data-dcol="#FBF6EE">橡皮擦</button>
+                </div>
+                <div class="flex gap-1">${[{ l: 'S', s: 4 }, { l: 'M', s: 9 }, { l: 'L', s: 16 }, { l: 'XL', s: 28 }].map(b => `<button class="btn btn-sm btn-outline" data-dsz="${b.s}">${b.l}</button>`).join('')}</div>
+              </div>
+              ${spoils.length ? `<details class="mt-2"><summary class="text-xs font-bold" style="cursor:pointer;">展開 8 輪戰利品色</summary>
+                <div class="flex gap-2 flex-wrap mt-2">${spoils.map(c => `<button class="btn btn-sm" data-dcol="${c.hex}" style="background:${c.hex};width:32px;height:32px;padding:0;border:1.5px solid var(--border);"></button>`).join('')}</div>
+              </details>` : ''}
+            </div>
+            <div>${renderTeamRefCard(team)}</div>
+          </div>`;
+      } else {
+        body = `<div class="card text-center" style="padding:40px 16px;"><div style="font-size:3rem;">🏆</div><h2 style="color:var(--pine);">請觀看 Apple TV 大螢幕！</h2></div>`;
+      }
+      return `${renderTopBar()}<main class="container">${body}</main>`;
+    }
+
+    // =========================================================================
+    // 9. CANVAS DRAWING HELPERS
+    // =========================================================================
+    function renderStrokesOnCanvas(cv, strokes) {
+      if (!cv) return;
+      const w = cv.width = (cv.parentElement?.clientWidth || 600);
+      const h = cv.height = (cv.parentElement?.clientHeight || 450);
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#FBF6EE'; ctx.fillRect(0, 0, w, h);
+      (strokes || []).forEach(st => {
+        if (!st.pts || st.pts.length < 2) return;
+        ctx.strokeStyle = st.c; ctx.lineWidth = st.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(st.pts[0] * w, st.pts[1] * h);
+        for (let i = 2; i < st.pts.length; i += 2) ctx.lineTo(st.pts[i] * w, st.pts[i + 1] * h);
+        ctx.stroke();
+      });
+    }
+    function mountCanvas(id, strokes, initColor, onStrokeDone) {
+      const cv = document.getElementById(id);
+      if (!cv) return null;
+      renderStrokesOnCanvas(cv, strokes);
+      const ctx = cv.getContext('2d');
+      let col = initColor || '#2A211B', sz = 9, draw = false, pts = [];
+      const getPt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      cv.onpointerdown = e => {
+        if (state.gameLocked) return;
+        e.preventDefault(); cv.setPointerCapture(e.pointerId); draw = true;
+        const [x, y] = getPt(e); pts = [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
+        ctx.strokeStyle = col; ctx.lineWidth = sz; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(x * cv.width, y * cv.height);
+      };
+      cv.onpointermove = e => {
+        if (!draw || state.gameLocked) return;
+        const [x, y] = getPt(e); const rx = Math.round(x * 1000) / 1000, ry = Math.round(y * 1000) / 1000;
+        if (Math.hypot(rx - pts[pts.length - 2], ry - pts[pts.length - 1]) < 0.008) return;
+        pts.push(rx, ry); ctx.lineTo(x * cv.width, y * cv.height); ctx.stroke();
+      };
+      const end = () => {
+        if (!draw) return; draw = false;
+        if (pts.length >= 2) { const st = { c: col, w: sz, pts }; strokes.push(st); if (onStrokeDone) onStrokeDone(st); }
+      };
+      cv.onpointerup = end; cv.onpointercancel = end;
+      return { setColor: c => col = c, setSize: s => sz = s, redraw: () => renderStrokesOnCanvas(cv, strokes) };
+    }
+
+    // =========================================================================
+    // 10. RENDER & BIND EVENTS
+    // =========================================================================
+    function renderQuickSwitch() {
+      const root = document.getElementById('quickSwitchRoot');
+      if (!root) return;
+      root.innerHTML = `<div class="quick-bar">
+        ${quickOpen ? `<div class="quick-panel">
+          ${['lobby', 'screen', 'teacher', 'team1', 'team2', 'team3'].map(r => `<a href="?room=${ROOM_CODE}&role=${r}" class="btn btn-sm ${ROLE === r ? 'btn-gold' : 'btn-outline'}" style="text-decoration:none;">${r}</a>`).join('')}
+        </div>` : ''}
+        <button class="btn btn-sm btn-pine" id="quickToggleBtn">${quickOpen ? '收合選單' : '切換角色'}</button>
+      </div>`;
+      document.getElementById('quickToggleBtn').onclick = () => { quickOpen = !quickOpen; renderQuickSwitch(); };
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      activeDrawApi = null;
+      if (ROLE === 'lobby') app.innerHTML = renderLobbyView();
+      else if (ROLE === 'screen') app.innerHTML = renderScreenView();
+      else if (ROLE === 'teacher') app.innerHTML = renderTeacherView();
+      else app.innerHTML = renderTeamView();
+      renderLockOverlay();
+      renderQuickSwitch();
+      bindEvents();
+    }
+
+    function bindEvents() {
+      const mb = document.getElementById('muteToggleBtn');
+      if (mb) mb.onclick = () => { muted = !muted; mb.textContent = muted ? '🔇 已靜音' : '🔊 音效開'; };
+
+      // Lobby bindings (No team name editing — teams are directly assigned)
+      if (ROLE === 'lobby') {
+        const gen = () => ['teacher', 'team1', 'team2', 'team3'].forEach(r => {
+          const cv = document.getElementById('qr_' + r), url = `${baseUrlOverride}?room=${ROOM_CODE}&role=${r}`;
+          QRGen.render(cv, url, 152);
+          if (cv) cv.onclick = () => {
+            document.getElementById('modalRoot').innerHTML = `<div class="modal-backdrop" id="qm"><div class="modal-box">
+              <h3>掃碼直入：${r}</h3><canvas id="qzm" style="width:260px;height:260px;margin:10px auto;display:block;"></canvas>
+              <div class="text-xs mb-2" style="word-break:break-all;">${url}</div><button class="btn btn-pine w-full" id="qcl">關閉</button></div></div>`;
+            QRGen.render(document.getElementById('qzm'), url, 260);
+            document.getElementById('qcl').onclick = () => document.getElementById('modalRoot').innerHTML = '';
+          };
+        });
+        gen();
+        const bu = document.getElementById('baseUrlInput');
+        if (bu) bu.onchange = () => { baseUrlOverride = bu.value.trim() || baseUrlOverride; gen(); };
+      }
+
+      // Screen draw & timelapse
+      if (ROLE === 'screen' && state.phase === 'draw') {
+        Object.values(state.teams).forEach(t => renderStrokesOnCanvas(document.getElementById('scr_cv_' + t.id), t.strokes));
+      }
+      if (ROLE === 'screen' && state.phase === 'timelapse') {
+        bindTimelapse();
+        document.querySelectorAll('[data-tl-target]').forEach(b => b.onclick = () => { state.tlSync.target = b.dataset.tlTarget; state.tlSync.progress = 0; saveState(); render(); });
+        document.querySelectorAll('[data-tl-mode]').forEach(b => b.onclick = () => { state.tlSync.mode = b.dataset.tlMode; state.tlSync.progress = 0; saveState(); render(); });
+        document.querySelectorAll('[data-tl-spd]').forEach(b => b.onclick = () => { state.tlSync.speed = Number(b.dataset.tlSpd); saveState(); render(); });
+        const tp = document.getElementById('tlPlayBtn'); if (tp) tp.onclick = () => { state.tlSync.playing = !state.tlSync.playing; saveState(); render(); };
+        const tr = document.getElementById('tlRestartBtn'); if (tr) tr.onclick = () => { state.tlSync.progress = 0; state.tlSync.playing = true; saveState(); render(); };
+      }
+
+      // Teacher bindings
+      if (ROLE === 'teacher') {
+        const lockBtn = document.getElementById('tLockGame');
+        if (lockBtn) lockBtn.onclick = toggleGameLock;
+        const lockBannerBtn = document.getElementById('tLockBannerBtn');
+        if (lockBannerBtn) lockBannerBtn.onclick = toggleGameLock;
+
+        document.querySelectorAll('[data-phase]').forEach(b => b.onclick = () => {
+          state.phase = b.dataset.phase; state.roundReveal = false; state.roundIdx = 0;
+          state.timerRemaining = state.phase === 'draw' ? (state.drawDuration || 120) : 40;
+          if (state.phase === 'round' || state.phase === 'custom') {
+            Object.values(state.teams).forEach(t => { t.weights = emptyWeights(); t.tossCount = 0; });
+          }
+          // Auto-start countdown when entering formal color-mixing rounds
+          if (state.phase === 'round') {
+            if (state.gameLocked) {
+              state.timerRunning = false; state.timerEndAt = null;
+              state.wasTimerRunningBeforeLock = true;
+            } else {
+              state.timerRunning = true; state.timerEndAt = Date.now() + 40 * 1000;
+            }
+          } else {
+            state.timerRunning = false; state.timerEndAt = null;
+            state.wasTimerRunningBeforeLock = false;
+          }
+          saveState(); render();
+        });
+        document.getElementById('mAccBtn').onclick = () => { state.scoringMode = 'accuracy'; saveState(); render(); };
+        document.getElementById('mRankBtn').onclick = () => { state.scoringMode = 'rank'; saveState(); render(); };
+        document.getElementById('resetGameBtn').onclick = () => {
+          if (!confirm('確定要重開新賽局？')) return;
+          state = createInitialState();
+          saveState(); render();
+        };
+        document.getElementById('tStart').onclick = () => {
+          if (state.gameLocked) return;
+          state.timerRunning = true; state.timerEndAt = Date.now() + state.timerRemaining * 1000; saveState(); render();
+        };
+        document.getElementById('tPause').onclick = () => {
+          if (state.gameLocked) return;
+          if (state.timerEndAt) state.timerRemaining = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000));
+          state.timerRunning = false; state.timerEndAt = null; saveState(); render();
+        };
+        document.getElementById('tReset40').onclick = () => { state.timerRunning = false; state.timerRemaining = 40; state.timerEndAt = null; saveState(); render(); };
+        document.getElementById('tReveal').onclick = () => { autoLockAllTeams(); state.timerRunning = false; state.timerEndAt = null; saveState(); render(); };
+        document.getElementById('tPrev').onclick = () => { state.roundIdx = Math.max(0, state.roundIdx - 1); state.roundReveal = false; state.timerRunning = false; state.timerRemaining = 40; state.timerEndAt = null; saveState(); render(); };
+        document.getElementById('tNext').onclick = () => {
+          const mx = state.phase === 'custom' ? 2 : 7;
+          state.roundIdx = Math.min(mx, state.roundIdx + 1);
+          state.roundReveal = false;
+          state.timerRemaining = 40;
+          Object.values(state.teams).forEach(t => { t.weights = emptyWeights(); t.tossCount = 0; });
+          // Auto-start 40s countdown immediately on "開始下一輪" during formal color-mixing
+          if (state.phase === 'round') {
+            if (state.gameLocked) {
+              state.timerRunning = false; state.timerEndAt = null;
+              state.wasTimerRunningBeforeLock = true;
+            } else {
+              state.timerRunning = true; state.timerEndAt = Date.now() + 40 * 1000;
+            }
+          } else {
+            state.timerRunning = false; state.timerEndAt = null;
+          }
+          saveState(); render();
+        };
+        document.querySelectorAll('[data-award]').forEach(b => b.onclick = () => { state.awardRevealStep = Number(b.dataset.award); saveState(); render(); });
+        document.querySelectorAll('[data-rt-target]').forEach(b => b.onclick = () => { state.tlSync.target = b.dataset.rtTarget; state.tlSync.progress = 0; saveState(); render(); });
+        document.querySelectorAll('[data-rt-mode]').forEach(b => b.onclick = () => { state.tlSync.mode = b.dataset.rtMode; state.tlSync.progress = 0; saveState(); render(); });
+        const rtp = document.getElementById('rtTlPlay'); if (rtp) rtp.onclick = () => { if (state.gameLocked) return; state.tlSync.playing = !state.tlSync.playing; saveState(); render(); };
+        const rtr = document.getElementById('rtTlReset'); if (rtr) rtr.onclick = () => { if (state.gameLocked) return; state.tlSync.progress = 0; state.tlSync.playing = true; saveState(); render(); };
+        document.querySelectorAll('[data-pen]').forEach(b => b.onclick = () => { state.teams[b.dataset.pen].penalty = !state.teams[b.dataset.pen].penalty; saveState(); render(); });
+        document.querySelectorAll('[data-mat-sel]').forEach(s => s.onchange = () => { state.teams[s.dataset.matSel].selectedMaterial = s.value || null; saveState(); render(); });
+      }
+
+      // Team bindings
+      if (isTeamRole()) {
+        const team = state.teams[ROLE];
+        if (state.phase === 'practice') {
+          const mt = document.getElementById('pMixTab'), dt = document.getElementById('pDrawTab');
+          if (mt) mt.onclick = () => { if (state.gameLocked) return; practice.tab = 'mix'; render(); };
+          if (dt) dt.onclick = () => { if (state.gameLocked) return; practice.tab = 'draw'; render(); };
+          if (practice.tab === 'mix') {
+            document.getElementById('pTargetSel').onchange = e => { if (state.gameLocked) return; practice.target = PRESETS.find(p => p.id === e.target.value) || PRESETS[0]; render(); };
+            document.getElementById('pRandBtn').onclick = () => { if (state.gameLocked) return; practice.target = createRandomPreset(); render(); };
+            document.getElementById('pRecBtn').onclick = () => { if (state.gameLocked) return; practice.showRecipe = !practice.showRecipe; render(); };
+            document.querySelectorAll('[data-p-pig]').forEach(b => b.onclick = () => { if (state.gameLocked || totalParts(practice.weights) > 9.001) return; practice.weights[b.dataset.pPig] += 1; sfxPour(); render(); });
+            document.getElementById('pTossBtn').onclick = () => { if (state.gameLocked) return; Object.keys(practice.weights).forEach(k => practice.weights[k] /= 2); practice.tossCount++; sfxToss(); render(); };
+            document.getElementById('pClearBtn').onclick = () => { if (state.gameLocked) return; if (confirm('確定要整杯倒空嗎？')) { practice.weights = emptyWeights(); practice.tossCount = 0; render(); } };
+            document.getElementById('pSaveBtn').onclick = () => { if (state.gameLocked) return; practice.savedColors.unshift(mixPigments(practice.weights).hex); practice.savedColors = practice.savedColors.slice(0, 8); sfxBell(); };
+          } else {
+            activeDrawApi = mountCanvas('pracCv', practice.strokes, practice.savedColors[0], null);
+            document.querySelectorAll('[data-p-col]').forEach(b => b.onclick = () => activeDrawApi?.setColor(b.dataset.pCol));
+            document.getElementById('pCvClear').onclick = () => { if (state.gameLocked) return; practice.strokes = []; activeDrawApi?.redraw(); };
+          }
+        } else if (state.phase === 'round' || state.phase === 'custom') {
+          const rIdx = getCurrentRoundIdx();
+          document.querySelectorAll('[data-s-pig]').forEach(b => b.onclick = () => {
+            if (state.gameLocked || totalParts(team.weights) > 9.001) return;
+            const pid = b.dataset.sPig; team.weights[pid] += 1; team.lastPigment = pid;
+            team.mixLog.push({ r: rIdx, t: 'pour', p: pid, hex: mixPigments(team.weights).hex, tot: totalParts(team.weights) });
+            sfxPour(); saveState(); render();
+          });
+          const tb = document.getElementById('sTossBtn');
+          if (tb) tb.onclick = () => {
+            if (state.gameLocked) return;
+            Object.keys(team.weights).forEach(k => team.weights[k] /= 2); team.tossCount++;
+            team.mixLog.push({ r: rIdx, t: 'toss', hex: mixPigments(team.weights).hex, tot: totalParts(team.weights) });
+            sfxToss(); saveState(); render();
+          };
+          const eb = document.getElementById('sEmptyBtn');
+          if (eb) eb.onclick = () => { if (state.gameLocked) return; if (confirm('確定要整杯倒空嗎？')) { team.weights = emptyWeights(); saveState(); render(); } };
+          const lb = document.getElementById('sLockBtn');
+          if (lb) lb.onclick = () => { if (state.gameLocked) return; lockTeamRound(team, rIdx, true); render(); };
+        } else if (state.phase === 'pick') {
+          document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => {
+            if (state.gameLocked) return;
+            const chosenId = b.dataset.pick;
+            const taken = Object.values(state.teams).some(t => t.id !== ROLE && t.selectedMaterial === chosenId);
+            if (taken) return;
+            team.selectedMaterial = chosenId;
+            sfxBell(); saveState(); render();
+          });
+        } else if (state.phase === 'draw') {
+          const initC = team.rounds[8]?.mixedHex || '#2A211B';
+          activeDrawApi = mountCanvas('stuCv', team.strokes, initC, stroke => {
+            broadcastMsg({ type: 'STROKE', teamId: ROLE, stroke });
+            saveState(false);
+          });
+          document.querySelectorAll('[data-dcol]').forEach(b => b.onclick = () => activeDrawApi?.setColor(b.dataset.dcol));
+          document.querySelectorAll('[data-dsz]').forEach(b => b.onclick = () => activeDrawApi?.setSize(Number(b.dataset.dsz)));
+        }
+      }
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>
