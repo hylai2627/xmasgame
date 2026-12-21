@@ -260,7 +260,17 @@
       background: #FBF6EE; border: 3px solid var(--walnut);
       border-radius: 14px; overflow: hidden; touch-action: none;
     }
-    .draw-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .draw-wrap canvas { width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+    .draw-turn-lock {
+      position: absolute; inset: 0; z-index: 5;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      background: rgba(21, 49, 39, 0.58); color: #fff; padding: 16px;
+    }
+    .draw-turn-lock-box {
+      background: rgba(255, 253, 249, 0.96); color: var(--ink);
+      border: 3px solid var(--gold); border-radius: 18px; padding: 18px 20px;
+      max-width: 420px; box-shadow: 0 16px 36px rgba(0,0,0,0.35);
+    }
 
     /* Strict Gift Sleigh Reference Card ("鹿" ONLY) */
     .ref-card {
@@ -848,7 +858,9 @@
         gameLocked: false,
         lockedTimerWasRunning: false,
         lockedTlWasPlaying: false,
-        drawDuration: 120,
+        drawDuration: 30, // 畫畫接力：每位同學 30 秒
+        drawTurn: 0,
+        drawTurnActive: false,
         awardRevealStep: 0, // 0..3 (1=3rd, 2=2nd, 3=1st)
         targets: PRESETS.slice(0, 8).map(p => ({ id: p.id, name: p.name, hex: p.hex, lab: p.lab, recipe: p.recipe })),
         tlSync: { target: 'team1', mode: 'all', playing: false, speed: 2, progress: 0 },
@@ -872,6 +884,9 @@
       if (typeof s.gameLocked !== 'boolean') s.gameLocked = false;
       if (typeof s.lockedTimerWasRunning !== 'boolean') s.lockedTimerWasRunning = false;
       if (typeof s.lockedTlWasPlaying !== 'boolean') s.lockedTlWasPlaying = false;
+      s.drawDuration = 30;
+      if (typeof s.drawTurn !== 'number' || s.drawTurn < 0) s.drawTurn = 0;
+      if (typeof s.drawTurnActive !== 'boolean') s.drawTurnActive = false;
       return s;
     }
 
@@ -892,6 +907,21 @@
     let quickOpen = false;
     let activeDrawApi = null;
     let tlLocalTimer = null;
+    let drawTool = 'pen'; // pen | spray | line | ellipse | rect
+    let drawSize = 9;
+    let drawColor = null;
+    const DRAW_TOOLS = [
+      { id: 'pen',     name: '畫筆', icon: '✏️' },
+      { id: 'spray',   name: '噴槍', icon: '💨' },
+      { id: 'line',    name: '直線', icon: '📏' },
+      { id: 'ellipse', name: '圓形', icon: '⭕' },
+      { id: 'rect',    name: '矩形', icon: '▭' }
+    ];
+    const FIXED_DRAW_COLORS = [
+      { name: '黑',   hex: '#000000', fg: '#FFFFFF' },
+      { name: '白',   hex: '#FFFFFF', fg: '#2A211B' },
+      { name: '正紅', hex: '#FF0000', fg: '#FFFFFF' }
+    ];
 
     // Practice local state
     let practice = {
@@ -926,11 +956,18 @@
       if (msg.type === 'STATE' && msg.payload) {
         const prevPhase = state.phase;
         const prevAward = state.awardRevealStep;
+        const prevDrawTurnActive = !!state.drawTurnActive;
+        const prevGameLocked = !!state.gameLocked;
         state = normalizeState(msg.payload);
         if (ROLE === 'screen' && state.phase === 'awards' && state.awardRevealStep > prevAward) {
           sfxFanfare(); launchConfetti();
         }
-        if (isTeamRole() && state.phase === 'draw' && prevPhase === 'draw' && activeDrawApi) return;
+        if (isTeamRole() && prevPhase === 'draw' && activeDrawApi &&
+            ((prevDrawTurnActive && !state.drawTurnActive) || (!prevGameLocked && state.gameLocked))) {
+          activeDrawApi.finish();
+        }
+        if (isTeamRole() && state.phase === 'draw' && prevPhase === 'draw' && activeDrawApi &&
+            prevDrawTurnActive === !!state.drawTurnActive && prevGameLocked === !!state.gameLocked) return;
         render();
       } else if (msg.type === 'STROKE' && state.teams[msg.teamId]) {
         state.teams[msg.teamId].strokes.push(msg.stroke);
@@ -1004,11 +1041,16 @@
         state.timerRemaining = rem;
         if (rem <= 10 && rem > 0 && rem < prev && (ROLE === 'screen' || isTeamRole())) sfxTick();
         updateTimerDomOnly();
-        if (rem === 0 && (ROLE === 'teacher' || ROLE === 'screen')) {
+        if (rem === 0) {
+          if (state.phase === 'draw' && activeDrawApi) activeDrawApi.finish();
           state.timerRunning = false; state.timerEndAt = null;
-          sfxBell();
-          if (state.phase === 'round' || state.phase === 'custom') autoLockAllTeams();
-          saveState(); render();
+          if (state.phase === 'draw') state.drawTurnActive = false; // 30 秒到，畫布即時鎖定
+          if (ROLE === 'teacher' || ROLE === 'screen') {
+            sfxBell();
+            if (state.phase === 'round' || state.phase === 'custom') autoLockAllTeams();
+            saveState();
+          }
+          if (state.phase === 'draw' || ROLE === 'teacher' || ROLE === 'screen') render();
         }
       }
     }, 200);
@@ -1053,6 +1095,16 @@
         if (state.lockedTlWasPlaying && state.tlSync) state.tlSync.playing = true;
         state.lockedTlWasPlaying = false;
       }
+      saveState(); render();
+    }
+
+    function startNextDrawTurn() {
+      if (state.phase !== 'draw' || state.gameLocked || state.drawTurnActive) return;
+      state.drawTurn = (state.drawTurn || 0) + 1;
+      state.drawTurnActive = true;
+      state.timerRemaining = 30;
+      state.timerRunning = true;
+      state.timerEndAt = Date.now() + 30 * 1000;
       saveState(); render();
     }
 
@@ -1104,7 +1156,7 @@
         </div>`;
     }
     function updateTimerDomOnly() {
-      const maxSec = state.phase === 'draw' ? (state.drawDuration || 120) : 40;
+      const maxSec = state.phase === 'draw' ? (state.drawDuration || 30) : 40;
       const rem = state.timerRemaining;
       const num = document.getElementById('globalTimerNum');
       const ring = document.getElementById('globalTimerRing');
@@ -1159,6 +1211,22 @@
           ${mat ? `<img class="material-img ${compact ? 'material-img-compact' : ''}" src="${mat.img}" alt="${mat.name}" /><div class="ref-char" style="font-size:${compact ? '1.15rem' : '1.6rem'};">${mat.name}</div>`
                 : `<div class="text-sm" style="padding:28px 8px;color:var(--ink-soft);">等待選取指定素材</div>`}
         </div>`;
+    }
+
+    function renderDrawToolbar() {
+      return `
+        <div class="flex items-center gap-2 flex-wrap mb-2">
+          <span class="text-xs font-bold">工具：</span>
+          ${DRAW_TOOLS.map(t => `<button class="btn btn-sm ${drawTool === t.id ? 'btn-gold' : 'btn-outline'}" data-draw-tool="${t.id}">${t.icon} ${t.name}</button>`).join('')}
+          <span class="text-xs font-bold" style="margin-left:6px;">筆觸粗幼：</span>
+          ${[{ l: 'S', s: 4 }, { l: 'M', s: 9 }, { l: 'L', s: 16 }, { l: 'XL', s: 28 }].map(b =>
+            `<button class="btn btn-sm ${drawSize === b.s ? 'btn-gold' : 'btn-outline'}" data-draw-size="${b.s}">${b.l}</button>`).join('')}
+          <span class="text-xs" style="color:var(--ink-soft);">Apple Pencil 輕按較幼、用力按較粗</span>
+        </div>`;
+    }
+    function renderFixedDrawColors() {
+      return `<span class="text-xs font-bold">固定色：</span>${FIXED_DRAW_COLORS.map(c =>
+        `<button class="btn btn-sm" data-draw-color="${c.hex}" title="${c.name}" style="background:${c.hex};color:${c.fg};width:42px;height:38px;padding:0;border:2px solid var(--walnut);font-weight:900;">${c.name}</button>`).join('')}`;
     }
 
     // =========================================================================
@@ -1290,8 +1358,8 @@
       } else if (p === 'draw') {
         body = `
           <div class="flex items-center justify-between mb-2">
-            <div class="font-black" style="color:var(--gold-bright);font-size:1.3rem;">🖌️ 畫畫挑戰即時轉播</div>
-            ${renderTimerWidget(state.drawDuration || 120)}
+            <div class="font-black" style="color:var(--gold-bright);font-size:1.3rem;">🖌️ 畫畫接力即時轉播 ${state.drawTurn ? `・第 ${state.drawTurn} 位同學` : ''} ${state.drawTurnActive ? '' : '・🔒 已鎖定，等待老師開始下一位'}</div>
+            ${renderTimerWidget(state.drawDuration || 30)}
           </div>
           <div style="display:grid;grid-template-columns:1fr 220px;gap:14px;align-items:start;">
             <div class="grid-3">
@@ -1464,18 +1532,26 @@
           <div class="flex items-center justify-between flex-wrap gap-3">
             <div class="flex items-center gap-3">
               <div class="font-black">2. 倒數與回合</div>
-              ${renderTimerWidget(state.phase === 'draw' ? (state.drawDuration || 120) : 40)}
+              ${renderTimerWidget(state.phase === 'draw' ? (state.drawDuration || 30) : 40)}
             </div>
             <div class="flex flex-wrap gap-2">
-              <button class="btn btn-sm btn-pine" id="tStart">▶ 開始</button>
-              <button class="btn btn-sm btn-outline" id="tPause">⏸ 暫停</button>
-              <button class="btn btn-sm btn-outline" id="tReset40">↺ 40s</button>
-              <button class="btn btn-sm btn-berry" id="tReveal">強制收卷揭曉</button>
-              <button class="btn btn-sm btn-outline" id="tPrev">← 上一輪</button>
-              <button class="btn btn-sm btn-gold" id="tNext">下一輪 →</button>
+              <button class="btn btn-sm btn-pine" id="tStart" ${state.phase === 'draw' ? 'disabled' : ''}>▶ 開始</button>
+              <button class="btn btn-sm btn-outline" id="tPause" ${state.phase === 'draw' ? 'disabled' : ''}>⏸ 暫停</button>
+              <button class="btn btn-sm btn-outline" id="tReset40" ${state.phase === 'draw' ? 'disabled' : ''}>↺ 40s</button>
+              <button class="btn btn-sm btn-berry" id="tReveal" ${state.phase === 'draw' ? 'disabled' : ''}>強制收卷揭曉</button>
+              <button class="btn btn-sm btn-outline" id="tPrev" ${state.phase === 'draw' ? 'disabled' : ''}>← 上一輪</button>
+              <button class="btn btn-sm btn-gold" id="tNext" ${state.phase === 'draw' ? 'disabled' : ''}>下一輪 →</button>
               <button class="btn btn-sm ${state.gameLocked ? 'btn-gold' : 'btn-berry'}" id="tGameLock">${state.gameLocked ? '🔓 解除鎖定・繼續' : '🔒 鎖定整個遊戲'}</button>
             </div>
           </div>
+          ${state.phase === 'draw' ? `
+          <div class="flex items-center justify-between flex-wrap gap-2 mt-3" style="background:#EDF5F0;border:2px solid var(--pine);border-radius:14px;padding:12px;">
+            <div>
+              <div class="font-black">🎨 畫畫接力：${state.drawTurn ? `第 ${state.drawTurn} 位同學` : '尚未開始'}</div>
+              <div class="text-xs mt-1">${state.drawTurnActive ? '本輪 30 秒進行中，夠鐘會自動鎖定各組畫布。' : '各組畫布已鎖定。等每組下一位同學準備好，再按右邊開始下一個 30 秒。'}</div>
+            </div>
+            <button class="btn btn-lg ${state.drawTurnActive ? 'btn-outline' : 'btn-gold'}" id="tDrawTurn" ${state.drawTurnActive ? 'disabled' : ''}>${state.drawTurnActive ? '⏳ 本輪進行中' : '▶ 開始下一位同學（30秒）'}</button>
+          </div>` : ''}
           ${state.gameLocked ? `<div class="text-sm font-black mt-2" style="background:#FFF3CD;color:#664D03;padding:8px 12px;border-radius:10px;">🔒 遊戲已鎖定：倒數與所有操作已暫停。再按「解除鎖定・繼續」即可由暫停位置繼續。</div>` : ''}
         </div>
 
@@ -1577,9 +1653,10 @@
             </div>
           </div>` : `
           <div class="card">
+            ${renderDrawToolbar()}
             <div class="draw-wrap mb-3"><canvas id="pracCv"></canvas></div>
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <div class="flex gap-2 flex-wrap">${practice.savedColors.map(c => `<button class="btn btn-sm" data-p-col="${c}" style="width:36px;height:36px;padding:0;background:${c};border:2px solid var(--border);"></button>`).join('')}<button class="btn btn-sm btn-outline" data-p-col="#FBF6EE">橡皮擦</button></div>
+              <div class="flex items-center gap-2 flex-wrap">${practice.savedColors.map(c => `<button class="btn btn-sm" data-draw-color="${c}" style="width:36px;height:36px;padding:0;background:${c};border:2px solid var(--border);"></button>`).join('')}${renderFixedDrawColors()}<button class="btn btn-sm btn-outline" data-draw-color="#FBF6EE">橡皮擦</button></div>
               <button class="btn btn-sm btn-outline" id="pCvClear">清空畫布</button>
             </div>
           </div>`}`;
@@ -1638,20 +1715,26 @@
           <div style="display:grid;grid-template-columns:1fr 220px;gap:14px;align-items:start;">
             <div class="card">
               <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-                <span class="font-black">🖌️ 畫畫挑戰</span>
-                ${renderTimerWidget(state.drawDuration || 120)}
+                <span class="font-black">🖌️ 畫畫接力${state.drawTurn ? `・第 ${state.drawTurn} 位同學` : ''}</span>
+                <span class="badge" style="background:${state.drawTurnActive ? '#EDF5F0' : '#FFF3CD'};color:var(--ink);border-color:var(--border);">${state.drawTurnActive ? '✏️ 本輪 30 秒進行中' : '🔒 已鎖定，等待老師開始'}</span>
+                ${renderTimerWidget(state.drawDuration || 30)}
               </div>
-              <div class="draw-wrap mb-3"><canvas id="stuCv"></canvas></div>
-              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold">專屬 3 色：</span>
-                  ${customColors.map(c => `<button class="btn btn-sm" data-dcol="${c.hex}" style="background:${c.hex};width:38px;height:38px;padding:0;border:2px solid var(--walnut);" title="${c.name}"></button>`).join('')}
-                  <button class="btn btn-sm btn-outline" data-dcol="#FBF6EE">橡皮擦</button>
-                </div>
-                <div class="flex gap-1">${[{ l: 'S', s: 4 }, { l: 'M', s: 9 }, { l: 'L', s: 16 }, { l: 'XL', s: 28 }].map(b => `<button class="btn btn-sm btn-outline" data-dsz="${b.s}">${b.l}</button>`).join('')}</div>
+              ${renderDrawToolbar()}
+              <div class="draw-wrap mb-3"><canvas id="stuCv"></canvas>${state.drawTurnActive ? '' : `
+                <div class="draw-turn-lock"><div class="draw-turn-lock-box">
+                  <div style="font-size:2.4rem;">🔒</div>
+                  <div class="font-black" style="font-size:1.25rem;margin:6px 0;">${state.drawTurn ? '本輪 30 秒已完' : '準備畫畫接力'}</div>
+                  <div class="text-sm">${state.drawTurn ? '請交給下一位同學，等待老師按開始下一個 30 秒。' : '等待老師按開始第一位同學的 30 秒。'}</div>
+                </div></div>`}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap mb-2">
+                <span class="text-xs font-bold">專屬 3 色：</span>
+                ${customColors.map(c => `<button class="btn btn-sm" data-draw-color="${c.hex}" style="background:${c.hex};width:38px;height:38px;padding:0;border:2px solid var(--walnut);" title="${c.name}"></button>`).join('')}
+                ${renderFixedDrawColors()}
+                <button class="btn btn-sm btn-outline" data-draw-color="#FBF6EE">橡皮擦</button>
               </div>
               ${spoils.length ? `<details class="mt-2"><summary class="text-xs font-bold" style="cursor:pointer;">展開 8 輪戰利品色</summary>
-                <div class="flex gap-2 flex-wrap mt-2">${spoils.map(c => `<button class="btn btn-sm" data-dcol="${c.hex}" style="background:${c.hex};width:32px;height:32px;padding:0;border:1.5px solid var(--border);"></button>`).join('')}</div>
+                <div class="flex gap-2 flex-wrap mt-2">${spoils.map(c => `<button class="btn btn-sm" data-draw-color="${c.hex}" style="background:${c.hex};width:32px;height:32px;padding:0;border:1.5px solid var(--border);"></button>`).join('')}</div>
               </details>` : ''}
             </div>
             <div>${renderMaterialRefCard(team.selectedMaterial)}</div>
@@ -1665,46 +1748,149 @@
     // =========================================================================
     // 9. CANVAS DRAWING HELPERS
     // =========================================================================
+    function drawStroke(ctx, st, w, h) {
+      if (!st || !st.pts || st.pts.length < 2) return;
+      ctx.strokeStyle = st.c; ctx.fillStyle = st.c;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (st.t === 'spray') {
+        const r = Math.max(0.8, (st.w || 9) * 0.11);
+        for (let i = 0; i + 1 < st.pts.length; i += 2) {
+          ctx.beginPath(); ctx.arc(st.pts[i] * w, st.pts[i + 1] * h, r, 0, Math.PI * 2); ctx.fill();
+        }
+        return;
+      }
+      if (st.t === 'line' || st.t === 'ellipse' || st.t === 'rect') {
+        const x1 = st.pts[0] * w, y1 = st.pts[1] * h, x2 = st.pts[2] * w, y2 = st.pts[3] * h;
+        ctx.lineWidth = st.w || 9;
+        ctx.beginPath();
+        if (st.t === 'line') { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
+        else if (st.t === 'rect') ctx.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+        else ctx.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        return;
+      }
+      // 畫筆：Apple Pencil 壓力逐點改變粗幼（ws）；舊筆觸沒有 ws 時照舊畫
+      if (st.ws && st.ws.length) {
+        if (st.pts.length === 2) {
+          ctx.beginPath(); ctx.arc(st.pts[0] * w, st.pts[1] * h, Math.max(0.8, (st.ws[0] || st.w || 9) / 2), 0, Math.PI * 2); ctx.fill();
+          return;
+        }
+        for (let i = 2; i + 1 < st.pts.length; i += 2) {
+          ctx.lineWidth = st.ws[i / 2] || st.w || 9;
+          ctx.beginPath();
+          ctx.moveTo(st.pts[i - 2] * w, st.pts[i - 1] * h);
+          ctx.lineTo(st.pts[i] * w, st.pts[i + 1] * h);
+          ctx.stroke();
+        }
+        return;
+      }
+      ctx.lineWidth = st.w || 9;
+      ctx.beginPath(); ctx.moveTo(st.pts[0] * w, st.pts[1] * h);
+      for (let i = 2; i + 1 < st.pts.length; i += 2) ctx.lineTo(st.pts[i] * w, st.pts[i + 1] * h);
+      ctx.stroke();
+    }
     function renderStrokesOnCanvas(cv, strokes) {
       if (!cv) return;
       const w = cv.width = (cv.parentElement?.clientWidth || 600);
       const h = cv.height = (cv.parentElement?.clientHeight || 450);
       const ctx = cv.getContext('2d');
       ctx.fillStyle = '#FBF6EE'; ctx.fillRect(0, 0, w, h);
-      (strokes || []).forEach(st => {
-        if (!st.pts || st.pts.length < 2) return;
-        ctx.strokeStyle = st.c; ctx.lineWidth = st.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(st.pts[0] * w, st.pts[1] * h);
-        for (let i = 2; i < st.pts.length; i += 2) ctx.lineTo(st.pts[i] * w, st.pts[i + 1] * h);
-        ctx.stroke();
-      });
+      (strokes || []).forEach(st => drawStroke(ctx, st, w, h));
     }
-    function mountCanvas(id, strokes, initColor, onStrokeDone) {
+    function mountCanvas(id, strokes, initColor, onStrokeDone, opts = {}) {
       const cv = document.getElementById(id);
       if (!cv) return null;
       renderStrokesOnCanvas(cv, strokes);
       const ctx = cv.getContext('2d');
-      let col = initColor || '#2A211B', sz = 9, draw = false, pts = [];
+      let col = initColor || '#2A211B', sz = drawSize || 9, tool = drawTool || 'pen';
+      let draw = false, activePointerId = null, pts = [], ws = [], sprayPts = [];
+      let startPt = null, curPt = null, curWidth = sz, smoothW = sz, sprayTimer = null, lastSprayAt = 0;
+      const enabled = () => !state.gameLocked && (!opts.enabled || opts.enabled());
       const getPt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+      const roundPt = pt => [Math.round(pt[0] * 1000) / 1000, Math.round(pt[1] * 1000) / 1000];
+      const pressureWidth = e => (e.pointerType === 'pen' && e.pressure > 0)
+        ? Math.max(1, sz * (0.35 + e.pressure * 1.15)) : sz;
+      const addSpray = center => {
+        if (sprayPts.length > 8000) return;
+        const radiusPx = Math.max(6, curWidth * 2.6);
+        const count = Math.max(10, Math.round(curWidth * 1.8));
+        ctx.fillStyle = col;
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random()) * radiusPx;
+          const x = center[0] + (Math.cos(a) * rr) / cv.width;
+          const y = center[1] + (Math.sin(a) * rr) / cv.height;
+          sprayPts.push(Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000);
+          ctx.beginPath();
+          ctx.arc(x * cv.width, y * cv.height, Math.max(0.8, curWidth * 0.11), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+      const previewShape = () => {
+        renderStrokesOnCanvas(cv, strokes);
+        if (startPt && curPt) drawStroke(ctx, { t: tool, c: col, w: curWidth, pts: [...startPt, ...curPt] }, cv.width, cv.height);
+      };
+      const finish = (commit = true) => {
+        if (!draw) return;
+        draw = false; activePointerId = null;
+        if (sprayTimer) { clearInterval(sprayTimer); sprayTimer = null; }
+        let st = null;
+        if (commit && tool === 'pen' && pts.length >= 2) st = { t: 'pen', c: col, w: sz, pts, ws };
+        else if (commit && tool === 'spray' && sprayPts.length >= 2) st = { t: 'spray', c: col, w: curWidth, pts: sprayPts };
+        else if (commit && (tool === 'line' || tool === 'ellipse' || tool === 'rect') && startPt && curPt &&
+                 Math.hypot(curPt[0] - startPt[0], curPt[1] - startPt[1]) > 0.005) {
+          st = { t: tool, c: col, w: curWidth, pts: [...startPt, ...curPt] };
+        }
+        pts = []; ws = []; sprayPts = []; startPt = null; curPt = null;
+        if (st) { strokes.push(st); if (onStrokeDone) onStrokeDone(st); }
+        renderStrokesOnCanvas(cv, strokes);
+      };
       cv.onpointerdown = e => {
-        if (state.gameLocked) return;
-        e.preventDefault(); cv.setPointerCapture(e.pointerId); draw = true;
-        const [x, y] = getPt(e); pts = [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
-        ctx.strokeStyle = col; ctx.lineWidth = sz; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.beginPath(); ctx.moveTo(x * cv.width, y * cv.height);
+        if (!enabled() || draw) return; // 只接受第一支筆／手指，避免手掌誤觸
+        e.preventDefault();
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+        draw = true; activePointerId = e.pointerId;
+        const pt = roundPt(getPt(e));
+        startPt = pt; curPt = pt;
+        smoothW = curWidth = pressureWidth(e);
+        if (tool === 'pen') {
+          pts = [...pt]; ws = [Math.round(curWidth * 10) / 10];
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(pt[0] * cv.width, pt[1] * cv.height, Math.max(0.8, curWidth / 2), 0, Math.PI * 2); ctx.fill();
+        } else if (tool === 'spray') {
+          sprayPts = []; addSpray(pt); lastSprayAt = Date.now();
+          sprayTimer = setInterval(() => { if (draw && enabled() && curPt) addSpray(curPt); }, 45);
+        } else previewShape();
       };
       cv.onpointermove = e => {
-        if (!draw || state.gameLocked) return;
-        const [x, y] = getPt(e); const rx = Math.round(x * 1000) / 1000, ry = Math.round(y * 1000) / 1000;
-        if (Math.hypot(rx - pts[pts.length - 2], ry - pts[pts.length - 1]) < 0.008) return;
-        pts.push(rx, ry); ctx.lineTo(x * cv.width, y * cv.height); ctx.stroke();
+        if (!draw || e.pointerId !== activePointerId) return;
+        if (!enabled()) { finish(true); return; }
+        e.preventDefault();
+        const events = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+        events.forEach(ev => {
+          const pt = roundPt(getPt(ev));
+          curPt = pt;
+          smoothW = smoothW * 0.65 + pressureWidth(ev) * 0.35;
+          curWidth = smoothW;
+          if (tool === 'pen') {
+            const px = pts[pts.length - 2], py = pts[pts.length - 1];
+            if (Math.hypot(pt[0] - px, pt[1] - py) < 0.004) return;
+            pts.push(pt[0], pt[1]); ws.push(Math.round(curWidth * 10) / 10);
+            ctx.strokeStyle = col; ctx.lineWidth = curWidth; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(px * cv.width, py * cv.height); ctx.lineTo(pt[0] * cv.width, pt[1] * cv.height); ctx.stroke();
+          }
+        });
+        if (tool === 'spray' && Date.now() - lastSprayAt >= 30) { addSpray(curPt); lastSprayAt = Date.now(); }
+        else if (tool === 'line' || tool === 'ellipse' || tool === 'rect') previewShape();
       };
-      const end = () => {
-        if (!draw) return; draw = false;
-        if (pts.length >= 2) { const st = { c: col, w: sz, pts }; strokes.push(st); if (onStrokeDone) onStrokeDone(st); }
+      cv.onpointerup = e => { if (e.pointerId === activePointerId) finish(true); };
+      cv.onpointercancel = e => { if (e.pointerId === activePointerId) finish(tool === 'pen' || tool === 'spray'); };
+      return {
+        setColor: c => { col = c; drawColor = c; },
+        setSize: s => { sz = s; drawSize = s; },
+        setTool: t => { tool = t; drawTool = t; },
+        finish: () => finish(true),
+        redraw: () => renderStrokesOnCanvas(cv, strokes)
       };
-      cv.onpointerup = end; cv.onpointercancel = end;
-      return { setColor: c => col = c, setSize: s => sz = s, redraw: () => renderStrokesOnCanvas(cv, strokes) };
     }
 
     // =========================================================================
@@ -1738,6 +1924,24 @@
         ov.innerHTML = `<div class="game-lock-box"><div style="font-size:3rem;">🔒</div><div class="font-black" style="font-size:1.5rem;margin:8px 0;">老師已鎖定遊戲</div><div class="text-sm">倒數與所有操作已暫停，請稍候老師解除鎖定。</div></div>`;
         app.appendChild(ov);
       }
+    }
+
+    function bindDrawControls(api) {
+      document.querySelectorAll('[data-draw-tool]').forEach(b => b.onclick = () => {
+        drawTool = b.dataset.drawTool; if (api) api.setTool(drawTool);
+        document.querySelectorAll('[data-draw-tool]').forEach(x =>
+          x.className = 'btn btn-sm ' + (x.dataset.drawTool === drawTool ? 'btn-gold' : 'btn-outline'));
+      });
+      document.querySelectorAll('[data-draw-size]').forEach(b => b.onclick = () => {
+        drawSize = Number(b.dataset.drawSize); if (api) api.setSize(drawSize);
+        document.querySelectorAll('[data-draw-size]').forEach(x =>
+          x.className = 'btn btn-sm ' + (Number(x.dataset.drawSize) === drawSize ? 'btn-gold' : 'btn-outline'));
+      });
+      document.querySelectorAll('[data-draw-color]').forEach(b => b.onclick = () => {
+        drawColor = b.dataset.drawColor; if (api) api.setColor(drawColor);
+        document.querySelectorAll('[data-draw-color]').forEach(x => x.style.outline = '');
+        b.style.outline = '3px solid var(--gold)';
+      });
     }
 
     function bindEvents() {
@@ -1795,7 +1999,9 @@
         document.querySelectorAll('[data-phase]').forEach(b => b.onclick = () => {
           state.phase = b.dataset.phase; state.roundReveal = false; state.roundIdx = 0;
           state.timerRunning = false; state.timerEndAt = null;
-          state.timerRemaining = state.phase === 'draw' ? (state.drawDuration || 120) : 40;
+          state.timerRemaining = state.phase === 'draw' ? 30 : 40;
+          if (state.phase === 'draw') { state.drawTurn = 0; state.drawTurnActive = false; }
+          else state.drawTurnActive = false;
           if (state.phase === 'round' || state.phase === 'custom') Object.values(state.teams).forEach(t => { t.weights = emptyWeights(); t.tossCount = 0; });
           saveState(); render();
         });
@@ -1808,12 +2014,15 @@
           Object.keys(names).forEach(k => state.teams[k].name = names[k]);
           saveState(); render();
         };
-        document.getElementById('tStart').onclick = () => { state.timerRunning = true; state.timerEndAt = Date.now() + state.timerRemaining * 1000; saveState(); render(); };
-        document.getElementById('tPause').onclick = () => { if (state.timerEndAt) state.timerRemaining = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000)); state.timerRunning = false; state.timerEndAt = null; saveState(); render(); };
-        document.getElementById('tReset40').onclick = () => { state.timerRunning = false; state.timerRemaining = 40; state.timerEndAt = null; saveState(); render(); };
-        document.getElementById('tReveal').onclick = () => { autoLockAllTeams(); state.timerRunning = false; saveState(); render(); };
-        document.getElementById('tPrev').onclick = () => { state.roundIdx = Math.max(0, state.roundIdx - 1); state.roundReveal = false; state.timerRunning = false; state.timerRemaining = 40; state.timerEndAt = null; saveState(); render(); };
+        const dtb = document.getElementById('tDrawTurn');
+        if (dtb) dtb.onclick = () => startNextDrawTurn();
+        document.getElementById('tStart').onclick = () => { if (state.phase === 'draw') return; state.timerRunning = true; state.timerEndAt = Date.now() + state.timerRemaining * 1000; saveState(); render(); };
+        document.getElementById('tPause').onclick = () => { if (state.phase === 'draw') return; if (state.timerEndAt) state.timerRemaining = Math.max(0, Math.ceil((state.timerEndAt - Date.now()) / 1000)); state.timerRunning = false; state.timerEndAt = null; saveState(); render(); };
+        document.getElementById('tReset40').onclick = () => { if (state.phase === 'draw') return; state.timerRunning = false; state.timerRemaining = 40; state.timerEndAt = null; saveState(); render(); };
+        document.getElementById('tReveal').onclick = () => { if (state.phase === 'draw') return; autoLockAllTeams(); state.timerRunning = false; saveState(); render(); };
+        document.getElementById('tPrev').onclick = () => { if (state.phase === 'draw') return; state.roundIdx = Math.max(0, state.roundIdx - 1); state.roundReveal = false; state.timerRunning = false; state.timerRemaining = 40; state.timerEndAt = null; saveState(); render(); };
         document.getElementById('tNext').onclick = () => {
+          if (state.phase === 'draw') return;
           const mx = state.phase === 'custom' ? 2 : 7;
           const autoStart = state.phase === 'round'; // 正式調色：按下一輪即開始倒數，免得老師忘記按開始
           state.roundIdx = Math.min(mx, state.roundIdx + 1); state.roundReveal = false;
@@ -1848,9 +2057,9 @@
             document.getElementById('pClearBtn').onclick = () => { if (confirm('確定要整杯倒空嗎？')) { practice.weights = emptyWeights(); practice.tossCount = 0; render(); } };
             document.getElementById('pSaveBtn').onclick = () => { practice.savedColors.unshift(mixPigments(practice.weights).hex); practice.savedColors = practice.savedColors.slice(0, 8); sfxBell(); };
           } else {
-            activeDrawApi = mountCanvas('pracCv', practice.strokes, practice.savedColors[0], null);
-            document.querySelectorAll('[data-p-col]').forEach(b => b.onclick = () => activeDrawApi?.setColor(b.dataset.pCol));
-            document.getElementById('pCvClear').onclick = () => { practice.strokes = []; activeDrawApi?.redraw(); };
+            activeDrawApi = mountCanvas('pracCv', practice.strokes, drawColor || practice.savedColors[0], null);
+            bindDrawControls(activeDrawApi);
+            document.getElementById('pCvClear').onclick = () => { practice.strokes.length = 0; activeDrawApi?.redraw(); };
           }
         } else if (state.phase === 'round' || state.phase === 'custom') {
           const rIdx = getCurrentRoundIdx();
@@ -1873,13 +2082,12 @@
         } else if (state.phase === 'pick') {
           document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { if (Object.values(state.teams).some(t => t.id !== ROLE && t.selectedMaterial === b.dataset.pick)) return; team.selectedMaterial = b.dataset.pick; sfxBell(); saveState(); render(); });
         } else if (state.phase === 'draw') {
-          const initC = team.rounds[8]?.mixedHex || '#2A211B';
+          const initC = drawColor || team.rounds[8]?.mixedHex || '#2A211B';
           activeDrawApi = mountCanvas('stuCv', team.strokes, initC, stroke => {
             broadcastMsg({ type: 'STROKE', teamId: ROLE, stroke });
             saveState(false);
-          });
-          document.querySelectorAll('[data-dcol]').forEach(b => b.onclick = () => activeDrawApi?.setColor(b.dataset.dcol));
-          document.querySelectorAll('[data-dsz]').forEach(b => b.onclick = () => activeDrawApi?.setSize(Number(b.dataset.dsz)));
+          }, { enabled: () => state.phase === 'draw' && !!state.drawTurnActive });
+          bindDrawControls(activeDrawApi);
         }
       }
     }
