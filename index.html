@@ -293,6 +293,16 @@
       border: 3px solid var(--gold); border-radius: 22px; padding: 28px 24px;
       max-width: 440px; width: 100%; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
     }
+    /* Apple TV 直播鎖定：透明防誤觸層，滑鼠郁動／點擊都不會影響直播畫面 */
+    .screen-lock-shield {
+      position: fixed; inset: 0; z-index: 65; cursor: none;
+      background: transparent; touch-action: none;
+    }
+    #screenUnlockBtn {
+      position: absolute; right: 14px; bottom: 14px; cursor: pointer;
+      opacity: 0.18; transition: opacity 0.2s;
+    }
+    #screenUnlockBtn:hover, #screenUnlockBtn:active { opacity: 1; }
 
     /* Podium */
     .podium-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: end; min-height: 280px; margin: 16px 0; }
@@ -910,6 +920,14 @@
     let drawTool = 'pen'; // pen | spray | line | ellipse | rect
     let drawSize = 9;
     let drawColor = null;
+    let screenPresentationLocked = false; // 只在本機 Apple TV 大螢幕生效，不同步到其他裝置
+    let screenWakeLock = null;
+    let screenUnlockTimer = null;
+    let tlVideoExporting = false;
+    let tlVideoCancel = false;
+    let tlVideoStatusText = '按目前選擇的組別與模式，生成 1280×720 影片並下載。';
+    let tlVideoUrl = null;
+    let tlVideoName = '';
     const DRAW_TOOLS = [
       { id: 'pen',     name: '畫筆', icon: '✏️' },
       { id: 'spray',   name: '噴槍', icon: '💨' },
@@ -930,6 +948,48 @@
       savedColors: ['#C2493D', '#2F6E55', '#36648B', '#FBF6EE'],
       strokes: []
     };
+
+    async function requestScreenWakeLock() {
+      try {
+        if (navigator.wakeLock && !screenWakeLock) {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          if (screenWakeLock && screenWakeLock.addEventListener) {
+            screenWakeLock.addEventListener('release', () => { screenWakeLock = null; });
+          }
+        }
+      } catch (_) {}
+    }
+    function setScreenPresentationLock(on) {
+      screenPresentationLocked = on;
+      quickOpen = false;
+      if (on) {
+        try {
+          const fs = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+          if (fs && fs.catch) fs.catch(() => {});
+        } catch (_) {}
+        requestScreenWakeLock();
+      } else {
+        try { if (screenWakeLock) screenWakeLock.release(); } catch (_) {}
+        screenWakeLock = null;
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            const ex = document.exitFullscreen();
+            if (ex && ex.catch) ex.catch(() => {});
+          }
+        } catch (_) {}
+      }
+      render();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (screenPresentationLocked && document.visibilityState === 'visible') requestScreenWakeLock();
+    });
+    window.addEventListener('beforeunload', e => {
+      if ((ROLE === 'screen' && screenPresentationLocked) || tlVideoExporting) { e.preventDefault(); e.returnValue = ''; }
+    });
+    document.addEventListener('contextmenu', e => { if (screenPresentationLocked) e.preventDefault(); });
+    document.addEventListener('keydown', e => {
+      if (screenPresentationLocked && [' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    });
 
     const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
     const mqtt = new MiniMQTT(
@@ -1136,6 +1196,7 @@
           <span id="connBadge" class="badge ${connStatus === 'connected' ? 'ok' : connStatus === 'connecting' ? 'wait' : 'local'}">
             <span class="dot-pulse"></span>${connStatus === 'connected' ? '🟢 跨裝置即時連線' : connStatus === 'connecting' ? '⚪ 連線中' : '🟡 本機同步（離線）'}
           </span>
+          ${ROLE === 'screen' ? `<button class="btn btn-sm btn-gold" id="screenLockBtn">🔒 直播鎖定</button>` : ''}
           <button class="btn btn-sm btn-outline" id="muteToggleBtn">${muted ? '🔇 已靜音' : '🔊 音效開'}</button>
         </div>
       </header>`;
@@ -1419,6 +1480,22 @@
       return `${renderTopBar()}<main class="container">${body}</main>`;
     }
 
+    function renderVideoExportControls(prefix) {
+      return `
+        <div class="flex items-center flex-wrap gap-2 mt-3 mb-3" style="background:rgba(217,164,65,0.14);border:2px solid var(--gold);border-radius:14px;padding:12px;">
+          <span class="font-black">🎞️ 生成影片</span>
+          <select id="${prefix}VideoDuration" ${tlVideoExporting ? 'disabled' : ''} style="padding:7px;border-radius:8px;border:1px solid var(--border);font-weight:700;">
+            <option value="15">回顧約 15 秒</option>
+            <option value="30" selected>回顧約 30 秒</option>
+            <option value="45">回顧約 45 秒</option>
+          </select>
+          <button class="btn btn-sm btn-gold" id="${prefix}VideoBtn" ${tlVideoExporting ? 'disabled' : ''}>${tlVideoExporting ? '⏳ 生成中…' : '🎬 生成並下載影片'}</button>
+          ${tlVideoExporting ? `<button class="btn btn-sm btn-outline" id="${prefix}VideoCancelBtn">取消生成</button>` : ''}
+          ${tlVideoUrl && !tlVideoExporting ? `<a class="btn btn-sm btn-pine" href="${tlVideoUrl}" download="${tlVideoName}" style="text-decoration:none;">⬇ 下載影片</a>` : ''}
+          <span class="text-xs" data-tl-video-status>${tlVideoStatusText}</span>
+        </div>`;
+    }
+
     function renderTimelapseTheater() {
       const target = state.tlSync.target;
       const mode = state.tlSync.mode;
@@ -1448,6 +1525,7 @@
             <div class="tl-seg-pill" id="tlSeg3">畫畫過程</div>
           </div>
           <input type="range" min="0" max="100" value="${state.tlSync.progress || 0}" class="tl-scrubber mb-3" id="tlScrubber" />
+          ${renderVideoExportControls('tl')}
           <div class="${teamIds.length === 3 ? 'grid-3' : 'grid-2'}">
             ${teamIds.map(tid => `
               <div style="background:#FBF6EE;color:var(--ink);border-radius:16px;padding:12px;">
@@ -1504,6 +1582,231 @@
           if (state.tlSync.progress >= 100) { state.tlSync.playing = false; clearInterval(tlLocalTimer); }
         }, 120);
       }
+    }
+
+
+    // =========================================================================
+    // 縮時回顧影片生成（Canvas + MediaRecorder，單一 index 內完成）
+    // =========================================================================
+    function setTlVideoStatus(text) {
+      tlVideoStatusText = text;
+      document.querySelectorAll('[data-tl-video-status]').forEach(el => el.textContent = text);
+    }
+    function bindVideoExportControls(prefix) {
+      const btn = document.getElementById(prefix + 'VideoBtn');
+      if (btn) btn.onclick = () => {
+        const sel = document.getElementById(prefix + 'VideoDuration');
+        exportTimelapseVideo(sel ? Number(sel.value) : 30);
+      };
+      const cancelBtn = document.getElementById(prefix + 'VideoCancelBtn');
+      if (cancelBtn) cancelBtn.onclick = () => { tlVideoCancel = true; setTlVideoStatus('正在取消生成…'); };
+    }
+    function videoRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function drawVideoBeaker(ctx, x, y, w, h, ev, label) {
+      ctx.save();
+      videoRoundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = '#FFFFFF'; ctx.fill();
+      ctx.strokeStyle = '#8A6D3B'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.clip();
+      const frac = ev ? Math.min(1, Math.max(0, (ev.tot || 0) / 10)) : 0;
+      if (frac > 0) {
+        ctx.fillStyle = ev.hex || '#CCCCCC';
+        ctx.fillRect(x, y + h * (1 - frac), w, h * frac);
+      }
+      ctx.strokeStyle = 'rgba(42,33,27,0.25)'; ctx.lineWidth = 1;
+      for (let i = 1; i < 5; i++) {
+        ctx.beginPath(); ctx.moveTo(x + 8, y + h * i / 5); ctx.lineTo(x + w - 8, y + h * i / 5); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = '#2A211B'; ctx.font = '700 17px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h + 24);
+    }
+    function drawVideoFrame(ctx, W, H, snap, progress, stage) {
+      const grad = ctx.createLinearGradient ? ctx.createLinearGradient(0, 0, 0, H) : null;
+      if (grad && grad.addColorStop) { grad.addColorStop(0, '#1B4332'); grad.addColorStop(1, '#0E241B'); }
+      ctx.fillStyle = grad || '#153127'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      for (let i = 0; i < 70; i++) {
+        const x = (i * 173) % W, y = (i * 97) % H;
+        ctx.beginPath(); ctx.arc(x, y, (i % 3) + 1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#F2C14E'; ctx.font = '900 42px system-ui, sans-serif';
+      ctx.fillText('🎬 26-27_1A 聖誕分組遊戲・縮時回顧', W / 2, 58);
+      ctx.fillStyle = '#FFF6E5'; ctx.font = '700 22px system-ui, sans-serif';
+      const modeLabel = snap.mode === 'mix' ? '調色過程' : snap.mode === 'draw' ? '畫畫過程' : '調色 → 畫畫';
+      ctx.fillText(stage === 'intro' ? '準備回顧…' : stage === 'final' ? '✨ 完成作品 ✨' : modeLabel, W / 2, 94);
+
+      const teamIds = snap.target === 'all' ? ['team1', 'team2', 'team3'] : [snap.target];
+      const panelY = 116, panelH = 528;
+      const panelW = teamIds.length === 3 ? 392 : 840;
+      const gap = 24;
+      const startX = (W - (panelW * teamIds.length + gap * (teamIds.length - 1))) / 2;
+
+      teamIds.forEach((tid, pi) => {
+        const t = snap.teams[tid];
+        const px = startX + pi * (panelW + gap);
+        videoRoundRect(ctx, px, panelY, panelW, panelH, 20);
+        ctx.fillStyle = '#FBF6EE'; ctx.fill();
+        ctx.strokeStyle = stage === 'final' ? '#D9A441' : t.color; ctx.lineWidth = stage === 'final' ? 6 : 4; ctx.stroke();
+
+        ctx.textAlign = 'left'; ctx.fillStyle = t.color; ctx.font = '900 30px system-ui, sans-serif';
+        ctx.fillText(t.name, px + 20, panelY + 42);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#6B5D4F'; ctx.font = '700 18px system-ui, sans-serif';
+        const mat = MATERIALS.find(m => m.id === t.selectedMaterial);
+        ctx.fillText(`${mat ? mat.name + '｜' : ''}${(snap.scores[tid] || 0).toFixed(1)} 分`, px + panelW - 20, panelY + 42);
+
+        const ml = snap.mode !== 'draw' ? (t.mixLog || []) : [];
+        const st = snap.mode !== 'mix' ? (t.strokes || []) : [];
+        const totSteps = Math.max(1, ml.length + st.length);
+        const idx = Math.floor(progress * totSteps);
+        const mIdx = Math.min(ml.length, idx);
+        const dIdx = Math.max(0, idx - ml.length);
+        const ev = ml.length ? ml[Math.max(0, mIdx - 1)] : ((t.mixLog || []).at ? (t.mixLog || []).at(-1) : null);
+        const evLabel = !ev ? '尚未調色'
+          : `${ev.r < 8 ? '指定' + (ev.r + 1) : '自選' + (ev.r - 7)}・${ev.t === 'toss' ? '倒掉一半' : ev.t === 'lock' ? '鎖定' : '加顏料'}`;
+        const stageLabel = stage === 'final' ? '完成作品'
+          : dIdx > 0 ? '畫畫過程' : evLabel;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#2A211B'; ctx.font = '800 19px system-ui, sans-serif';
+        ctx.fillText(stageLabel, px + 20, panelY + 72);
+
+        let drawX, drawY, drawW, drawH, beakerX, beakerY, beakerW, beakerH;
+        if (teamIds.length === 3) {
+          drawW = panelW - 40; drawH = drawW * 0.75; drawX = px + 20; drawY = panelY + 86;
+          beakerW = 92; beakerH = 104; beakerX = px + 24; beakerY = drawY + drawH + 18;
+        } else {
+          drawW = 560; drawH = 420; drawX = px + 20; drawY = panelY + 88;
+          beakerW = 170; beakerH = 250; beakerX = px + 620; beakerY = panelY + 110;
+        }
+        ctx.save();
+        videoRoundRect(ctx, drawX, drawY, drawW, drawH, 14);
+        ctx.fillStyle = '#FBF6EE'; ctx.fill();
+        ctx.strokeStyle = 'rgba(138,109,59,0.45)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.clip();
+        ctx.translate(drawX, drawY);
+        const scale = drawW / 600;
+        st.slice(0, dIdx).forEach(stroke => {
+          drawStroke(ctx, {
+            ...stroke,
+            w: (stroke.w || 9) * scale,
+            ws: stroke.ws ? stroke.ws.map(w => w * scale) : stroke.ws
+          }, drawW, drawH);
+        });
+        ctx.restore();
+        drawVideoBeaker(ctx, beakerX, beakerY, beakerW, beakerH, ev, evLabel);
+        if (teamIds.length === 3) {
+          ctx.textAlign = 'left'; ctx.fillStyle = '#6B5D4F'; ctx.font = '700 17px system-ui, sans-serif';
+          ctx.fillText(mat ? `指定素材：${mat.name}` : '指定素材：未選', beakerX + beakerW + 18, beakerY + 48);
+          ctx.fillText(`筆觸：${dIdx} / ${st.length}`, beakerX + beakerW + 18, beakerY + 78);
+        }
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      videoRoundRect(ctx, 60, H - 38, W - 120, 10, 5); ctx.fill();
+      ctx.fillStyle = '#F2C14E';
+      videoRoundRect(ctx, 60, H - 38, Math.max(10, (W - 120) * progress), 10, 5); ctx.fill();
+    }
+    function exportTimelapseVideo(durationSec) {
+      if (tlVideoExporting) return;
+      if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+        setTlVideoStatus('此瀏覽器不支援直接生成影片，請改用最新版 Chrome／Safari，或用電腦錄屏。');
+        render(); return;
+      }
+      const snap = {
+        target: state.tlSync.target,
+        mode: state.tlSync.mode,
+        teams: JSON.parse(JSON.stringify(state.teams)),
+        scores: {}
+      };
+      computeScores().forEach(r => { snap.scores[r.team.id] = r.finalScore; });
+      const teamIds = snap.target === 'all' ? ['team1', 'team2', 'team3'] : [snap.target];
+      const hasContent = teamIds.some(tid => {
+        const t = snap.teams[tid];
+        return (snap.mode !== 'draw' && (t.mixLog || []).length) || (snap.mode !== 'mix' && (t.strokes || []).length);
+      });
+      if (!hasContent) {
+        setTlVideoStatus('目前未有可生成的調色或畫畫紀錄。');
+        render(); return;
+      }
+      const candidates = [
+        'video/mp4;codecs="avc1.42E01E,mp4a.40.2"', 'video/mp4',
+        'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'
+      ];
+      const mime = candidates.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (_) { return false; } }) || '';
+      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+      const targetLabel = snap.target === 'all' ? '三組同播' : snap.teams[snap.target].name;
+      const modeLabel = snap.mode === 'mix' ? '只調色' : snap.mode === 'draw' ? '只畫畫' : '完整回顧';
+      tlVideoName = `26-27_1A-縮時回顧-${targetLabel}-${modeLabel}.${ext}`;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1280; canvas.height = 720;
+      const ctx = canvas.getContext('2d');
+      let recorder;
+      try {
+        recorder = new MediaRecorder(canvas.captureStream(15), {
+          ...(mime ? { mimeType: mime } : {}),
+          videoBitsPerSecond: 8000000
+        });
+      } catch (_) {
+        setTlVideoStatus('此瀏覽器不支援直接生成影片，請改用最新版 Chrome／Safari，或用電腦錄屏。');
+        render(); return;
+      }
+      if (tlVideoUrl) { try { URL.revokeObjectURL(tlVideoUrl); } catch (_) {} tlVideoUrl = null; }
+      const chunks = [];
+      tlVideoExporting = true; tlVideoCancel = false;
+      setTlVideoStatus('生成影片中 0%（請保持此頁面開啟，不要切換到其他 App）');
+      render();
+
+      const introMs = 1500, replayMs = Math.max(5, durationSec || 30) * 1000, finalMs = 2500;
+      const totalMs = introMs + replayMs + finalMs;
+      const startAt = performance.now();
+      let lastStatusAt = 0;
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      recorder.onstop = () => {
+        tlVideoExporting = false;
+        if (tlVideoCancel) {
+          setTlVideoStatus('已取消生成影片。');
+        } else {
+          const blob = new Blob(chunks, { type: mime || 'video/webm' });
+          tlVideoUrl = URL.createObjectURL(blob);
+          setTlVideoStatus(`影片已生成（${ext.toUpperCase()}，${(blob.size / 1024 / 1024).toFixed(1)} MB），如未自動下載，請按「下載影片」。`);
+          const a = document.createElement('a');
+          a.href = tlVideoUrl; a.download = tlVideoName;
+          document.body.appendChild(a); a.click(); a.remove();
+        }
+        render();
+      };
+      recorder.onerror = () => {
+        tlVideoExporting = false;
+        setTlVideoStatus('生成影片失敗，請再試一次，或改用電腦錄屏。');
+        render();
+      };
+      drawVideoFrame(ctx, 1280, 720, snap, 0, 'intro');
+      recorder.start(250);
+      const timer = setInterval(() => {
+        const elapsed = performance.now() - startAt;
+        if (tlVideoCancel || elapsed >= totalMs) {
+          clearInterval(timer);
+          if (!tlVideoCancel) drawVideoFrame(ctx, 1280, 720, snap, 1, 'final');
+          try { recorder.stop(); } catch (_) {}
+          return;
+        }
+        const progress = Math.min(1, Math.max(0, (elapsed - introMs) / replayMs));
+        const stage = elapsed < introMs ? 'intro' : progress >= 1 ? 'final' : 'replay';
+        drawVideoFrame(ctx, 1280, 720, snap, progress, stage);
+        if (elapsed - lastStatusAt > 300) {
+          lastStatusAt = elapsed;
+          setTlVideoStatus(`生成影片中 ${Math.round(elapsed / totalMs * 100)}%（請保持此頁面開啟，不要切換到其他 App）`);
+        }
+      }, 66);
     }
 
     function renderTeacherView() {
@@ -1578,6 +1881,8 @@
             ${[{ id: 'all', l: '完整' }, { id: 'mix', l: '只調色' }, { id: 'draw', l: '只畫畫' }].map(m =>
               `<button class="btn btn-sm ${state.tlSync.mode === m.id ? 'btn-pine' : 'btn-outline'}" data-rt-mode="${m.id}">${m.l}</button>`).join('')}
           </div>
+          ${renderVideoExportControls('rtTl')}
+          <div class="text-xs" style="color:var(--ink-soft);">建議在老師遙控裝置生成；生成期間請保持此頁面開啟，影片完成後會自動下載（MP4 或 WebM，視瀏覽器支援而定，無聲）。</div>
         </div>` : ''}
 
         <div class="grid-3">
@@ -1899,6 +2204,7 @@
     function renderQuickSwitch() {
       const root = document.getElementById('quickSwitchRoot');
       if (!root) return;
+      if (ROLE === 'screen' && screenPresentationLocked) { root.innerHTML = ''; return; }
       root.innerHTML = `<div class="quick-bar">
         ${quickOpen ? `<div class="quick-panel">
           ${['lobby', 'screen', 'teacher', 'team1', 'team2', 'team3'].map(r => `<a href="?room=${ROOM_CODE}&role=${r}" class="btn btn-sm ${ROLE === r ? 'btn-gold' : 'btn-outline'}" style="text-decoration:none;">${r}</a>`).join('')}
@@ -1924,6 +2230,29 @@
         ov.innerHTML = `<div class="game-lock-box"><div style="font-size:3rem;">🔒</div><div class="font-black" style="font-size:1.5rem;margin:8px 0;">老師已鎖定遊戲</div><div class="text-sm">倒數與所有操作已暫停，請稍候老師解除鎖定。</div></div>`;
         app.appendChild(ov);
       }
+      if (ROLE === 'screen' && screenPresentationLocked) {
+        const shield = document.createElement('div');
+        shield.className = 'screen-lock-shield';
+        shield.innerHTML = `<button class="btn btn-sm btn-gold" id="screenUnlockBtn">按住 2 秒解除直播鎖定</button>`;
+        app.appendChild(shield);
+        shield.onwheel = e => e.preventDefault();
+        shield.ontouchmove = e => e.preventDefault();
+        const ub = document.getElementById('screenUnlockBtn');
+        const startUnlock = e => {
+          e.preventDefault();
+          ub.textContent = '繼續按住…';
+          clearTimeout(screenUnlockTimer);
+          screenUnlockTimer = setTimeout(() => setScreenPresentationLock(false), 2000);
+        };
+        const cancelUnlock = () => {
+          clearTimeout(screenUnlockTimer);
+          if (ub) ub.textContent = '按住 2 秒解除直播鎖定';
+        };
+        ub.onpointerdown = startUnlock;
+        ub.onpointerup = cancelUnlock;
+        ub.onpointerleave = cancelUnlock;
+        ub.onpointercancel = cancelUnlock;
+      }
     }
 
     function bindDrawControls(api) {
@@ -1948,6 +2277,11 @@
       const mb = document.getElementById('muteToggleBtn');
       if (mb) mb.onclick = () => { muted = !muted; mb.textContent = muted ? '🔇 已靜音' : '🔊 音效開'; };
 
+      bindVideoExportControls('tl');
+      bindVideoExportControls('rtTl');
+      const screenLockBtn = document.getElementById('screenLockBtn');
+      if (screenLockBtn) screenLockBtn.onclick = () => setScreenPresentationLock(true);
+
       const lockBtn = document.getElementById('tGameLock');
       if (lockBtn) lockBtn.onclick = () => toggleGameLock();
       if (state.gameLocked) {
@@ -1958,7 +2292,7 @@
         if (isTeamRole() && state.phase === 'draw') renderStrokesOnCanvas(document.getElementById('stuCv'), state.teams[ROLE].strokes);
         if (isTeamRole() && state.phase === 'practice' && practice.tab === 'draw') renderStrokesOnCanvas(document.getElementById('pracCv'), practice.strokes);
         document.querySelectorAll('#app button, #app input, #app select, #app a').forEach(el => {
-          if (el.id !== 'tGameLock') { el.disabled = true; el.style.pointerEvents = 'none'; el.setAttribute('tabindex', '-1'); }
+          if (el.id !== 'tGameLock' && el.id !== 'screenLockBtn' && el.id !== 'tlVideoCancelBtn' && el.id !== 'rtTlVideoCancelBtn') { el.disabled = true; el.style.pointerEvents = 'none'; el.setAttribute('tabindex', '-1'); }
         });
         return;
       }
